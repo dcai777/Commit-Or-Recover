@@ -67,3 +67,6 @@ carla_garage/results/
 /notebooks/**/*.pth
 /notebooks/**/*.npz
 /notebooks/**/*.png
+
+# ---------------------------------------------------------------- HPC job logs
+slurm_logs/
