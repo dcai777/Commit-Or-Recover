@@ -164,6 +164,30 @@ On 6 crash routes, speed was capped at 5 m/s around the known impact time. This 
 | Avoided | 25424 | [route_25424_crash_avoided_raw_vs_cap5mps.mp4](oracle_videos/route_25424_crash_avoided_raw_vs_cap5mps.mp4) |
 | Postponed | 2084 | [route_2084_crash_postponed_raw_vs_cap5mps.mp4](oracle_videos/route_2084_crash_postponed_raw_vs_cap5mps.mp4) |
 
+### Finding 8: In closed loop, the monitor cuts collisions by 5 points, and not just by slowing down
+
+The monitor (gradient boosting on TF++ outputs + intent-aware box geometry, the best model from Findings 5 and 7) was run *live* inside the agent. When its smoothed score crosses the threshold fixed offline at 2 false alarms per minute, it caps TF++'s target speed at half the current speed for at least 1 s; TF++ keeps steering. Each route is scored by the cross-validation fold model that never saw it. Plan: [closed_loop_plan.md](closed_loop_plan.md). Full report: [closed_loop/closed_loop_final_report.pdf](closed_loop/closed_loop_final_report.pdf).
+
+*Data: 6 conditions × 3 traffic seeds × 220 routes (18 full-suite runs). Paired differences by route and seed; 95% CIs from a bootstrap that resamples routes.*
+
+| Condition | Intervenes when | Any collision | Driving score | Deadlock | Justified interventions |
+|---|---|---|---|---|---|
+| C0 no monitor | never (monitor only logs) | 29.7% | 82.6 | 7.1% | – |
+| C5 random | random, at C3's rate and duration | 30.0% | 82.6 | 7.0% | 18% |
+| C1 speed-only | speed-only model fires | 27.9% | 83.5 | 6.8% | 27% |
+| **C3 monitor (speed cap)** | **TF++ outputs + boxes model fires** | **24.5%** | **84.4** | **10.6%** | **56%** |
+| C3brake monitor (hard brake) | same moments, full brake | 25.5% | 84.1 | 10.0% | 52% |
+| C6 oracle | ground-truth time to collision < 1.5 s | 17.0% | 88.3 | 8.5% | 100% |
+
+![Collision change vs no monitor](closed_loop/figures/cl_effect.png)
+
+- **The monitor reduces collisions:** −5.2 points [−8.9, −1.4] vs no monitor. On the 44 routes that crashed in every earlier run, 92% → 67%.
+- **It is not just driving slower:** random braking at the same rate does nothing (+0.3 [−2.6, +3.2]); the monitor beats it by −5.5 points [−8.9, −2.0].
+- **About 40% of what is possible** [14%, 67%]: the oracle cuts collisions by 12.7 points. Even the oracle leaves 17% of routes with a collision, so slowing down cannot prevent every crash.
+- **Cost:** deadlocks +3.5 points [+1.8, +5.5] and +7 s per route. Random braking does not cause deadlocks, so they come from stopping *near obstacles*, where TF++'s own LiDAR safety box then refuses to creep forward.
+- **Speed cap vs hard brake:** no difference (+0.9 [−2.0, +3.8]). **TF++ signals vs speed only:** leans to TF++ signals (−3.3 [−7.4, +0.6]), not significant; speed-only interventions are barely better targeted than random.
+- **The 88-route, one-seed pilot was misleading:** it showed the monitor ≈ random. With 7.5× more data the difference is clear.
+
 ---
 
 ## 3. Negative results

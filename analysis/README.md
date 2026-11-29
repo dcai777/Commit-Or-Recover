@@ -15,4 +15,20 @@ Negative-result checks: `context_thresholds.py` (per-context thresholds), `path_
 
 Run from the repo root with `PYTHONPATH=analysis`. Ground truth (`gt_*`, `privileged`) is used only for labels and evaluation, never as monitor input.
 
-**Logging dependency:** `build_dataset.py` also reads a top-level `carla_frame`, a `privileged` block per step and an `events_<route>.json` file per route. These come from local changes to `sensor_agent.py` and the statistics managers that are not in this PR (to be sent separately).
+**Logging dependency:** `build_dataset.py` also reads a top-level `carla_frame`, a `privileged` block per step and an `events_<route>.json` file per route. These come from `sensor_agent.py` and the statistics managers (`statistics_manager_local.py`, Bench2Drive `statistics_manager.py`).
+
+## Closed-loop evaluation (Finding 8)
+
+The live monitor is `src/online_monitor.py`, called from `SensorAgent.run_step` when `MONITOR_MODE` is set (see `scripts/hpc/run_cl.sh` for every condition's settings). The agent logs TF++'s own command as `steer`/`throttle`/`brake` (what the monitor sees, as in the offline data) and the command sent to CARLA as `applied_*`.
+
+| Step | Script | Output |
+|---|---|---|
+| 1. Freeze monitors: per-fold models, thresholds at 1 and 2 false alarms/min | `train_online_monitor.py --data DATA --out analysis/data/closed_loop` | `monitor_bundle.pkl` (not tracked; about 12 MB), `monitor_offline_report.json` |
+| 2. Parity: live features and scores vs offline on the same logs | `closed_loop_parity.py` | printed report |
+| 3. Random-braking rate and duration matched to a C3 run (for C5) | `closed_loop_calib_random.py` | `RANDOM_RATE`, `RANDOM_DUR_S` |
+| 4. Run a condition on the HPC (from the repo root on the login node) | `scripts/hpc/run_cl.sh <c0\|c1\|c3\|c3brake\|c5\|c6> <seed> all [sbatch args]` | `carla_garage/results/cl_<cond>_all_seed<N>` |
+| 5. Per-seed evaluation vs C0 | `closed_loop_eval.py --base cl_c0_all_seedN --runs cl_c3_all_seedN ... --out OUT` | `OUT/per_route.csv`, `OUT/summary.csv` |
+| 6. Pool all conditions and seeds, paired route bootstrap | `closed_loop_final.py` | `analysis/data/closed_loop/final/` (`summary.md`, `means.csv`, `diffs.csv`, ...) |
+| 7. PDF report | `make_closed_loop_report.py` (uses styles from `make_report_pdf.py`) | `final/closed_loop_final_report.pdf` |
+
+`closed_loop_pool.py` is an earlier pooling script for a subset of conditions. Route groups for the crash/pass split: `data/closed_loop/pilot_routes.json`. Final outputs are copied to [docs/closed_loop/](../docs/closed_loop/).
