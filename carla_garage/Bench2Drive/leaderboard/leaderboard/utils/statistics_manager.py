@@ -12,7 +12,9 @@ This module contains a statistics manager for the CARLA AD leaderboard
 from __future__ import print_function
 
 from dictor import dictor
+import json
 import math
+import os
 
 from srunner.scenariomanager.traffic_events import TrafficEventType
 
@@ -339,6 +341,36 @@ class StatisticsManager(object):
         self._scenario = None
         self._route_length = 0
 
+    def _dump_events(self, route_record, failure_message):
+        """Write all criteria events (type, CARLA frame, location, other actor) as JSON."""
+        def jsonable(value):
+            if hasattr(value, 'x') and hasattr(value, 'y') and hasattr(value, 'z'):
+                return {'x': value.x, 'y': value.y, 'z': value.z}
+            if hasattr(value, 'type_id'):
+                return {'id': value.id, 'type_id': value.type_id}
+            if isinstance(value, (int, float, str, bool)) or value is None:
+                return value
+            return str(value)
+
+        events = []
+        for node in self._scenario.get_criteria():
+            for event in node.events:
+                info = event.get_dict() or {}
+                events.append({
+                    'criterion': node.name,
+                    'type': event.get_type().name,
+                    'frame': event.get_frame(),
+                    'message': event.get_message(),
+                    'dict': {key: jsonable(value) for key, value in info.items()},
+                })
+        events.sort(key=lambda e: (e['frame'] is None, e['frame']))
+        out_dir = os.environ['TEMPORAL_LOG_DIR']
+        os.makedirs(out_dir, exist_ok=True)
+        route_name = ''.join(c if c.isalnum() or c in '-_.' else '_' for c in str(route_record.route_id))
+        with open(os.path.join(out_dir, f'events_{route_name}.json'), 'w', encoding='utf-8') as stream:
+            json.dump({'route_id': route_record.route_id, 'failure_message': failure_message,
+                       'timeout': bool(self._scenario.timeout_node.timeout), 'events': events}, stream, indent=1)
+
     def compute_route_statistics(self, route_index, duration_time_system=-1, duration_time_game=-1, failure_message=""):
         """
         Compute the current statistics by evaluating all relevant scenario criteria.
@@ -406,6 +438,11 @@ class StatisticsManager(object):
                     elif event.get_type() == TrafficEventType.ROUTE_COMPLETION:
                         score_route = event.get_dict()['route_completed']
                         target_reached = score_route >= 100
+
+        # Commit-or-Recover: keep every criterion event with its CARLA frame so
+        # infractions can be aligned with the agent's temporal log.
+        if self._scenario and os.environ.get('TEMPORAL_LOG_DIR'):
+            self._dump_events(route_record, failure_message)
 
         # Update route scores
         route_record.scores['score_route'] = round(score_route, ROUND_DIGITS_SCORE)

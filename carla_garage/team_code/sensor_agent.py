@@ -246,6 +246,20 @@ class SensorAgent(autonomous_agent.AutonomousAgent):
     self.temporal_route_id = route_index
     print(f'Temporal instrumentation: {self.temporal_log_path}')
 
+    # Closed-loop monitor (src/online_monitor.py). MONITOR_MODE=off (default) leaves TF++ unchanged.
+    self.monitor = None
+    if os.environ.get('MONITOR_MODE', 'off') != 'off':
+      import sys  # pylint: disable=import-outside-toplevel
+      src_dir = str(pathlib.Path(__file__).resolve().parents[2] / 'src')
+      if src_dir not in sys.path:
+        sys.path.insert(0, src_dir)
+      from online_monitor import OnlineMonitor  # pylint: disable=import-outside-toplevel
+      monitor_route = str(route_index) if route_index is not None else pathlib.Path(temporal_log_dir).name
+      self.monitor = OnlineMonitor(monitor_route)
+      print(f'Online monitor: mode={self.monitor.mode} act={self.monitor.act} '
+            f'intervention={self.monitor.intervention} route={monitor_route} '
+            f'fold={getattr(self.monitor, "fold", None)}', flush=True)
+
     # Schema v2: scene logging. Privileged ground truth is written to the log
     # for evaluation labels only; it is never fed to the model or controller.
     self.gt_log_radius = float(os.environ.get('GT_LOG_RADIUS', 60.0))
@@ -270,10 +284,77 @@ class SensorAgent(autonomous_agent.AutonomousAgent):
     self.stop_min_step = int(os.environ.get('ORACLE_STOP_MIN_STEP', -1))
     self.first_collision_step = None
 
+  def _privileged_snapshot(self):
+    """Ground-truth ego/world state keyed to the CARLA frame (schema_version 2).
+
+    Returned under the 'privileged' key plus a top-level 'carla_frame' so
+    infraction events (which carry CARLA frame numbers) can be aligned to steps.
+    Failures here never interrupt driving.
+    """
+    from srunner.scenariomanager.carla_data_provider import CarlaDataProvider  # pylint: disable=import-outside-toplevel
+    from srunner.scenariomanager.timer import GameTime  # pylint: disable=import-outside-toplevel
+    out = {'carla_frame': None, 'privileged': None}
+    try:
+      out['carla_frame'] = int(GameTime.get_frame())
+      hero = CarlaDataProvider.get_hero_actor()
+      if hero is None:
+        return out
+      tf = CarlaDataProvider.get_transform(hero)
+      loc = tf.location
+      yaw = math.radians(tf.rotation.yaw)
+      fwd = np.array([math.cos(yaw), math.sin(yaw)])
+      vel = hero.get_velocity()
+      priv = {
+          'x': loc.x, 'y': loc.y, 'z': loc.z, 'yaw_deg': tf.rotation.yaw,
+          'speed': float(np.hypot(vel.x, vel.y)),
+      }
+      wp = CarlaDataProvider.get_map().get_waypoint(loc, project_to_road=True)
+      if wp is not None:
+        lane_vec = wp.transform.location
+        right = np.array([-math.sin(math.radians(wp.transform.rotation.yaw)),
+                          math.cos(math.radians(wp.transform.rotation.yaw))])
+        priv.update({
+            'road_id': wp.road_id, 'lane_id': wp.lane_id, 'is_junction': bool(wp.is_junction),
+            'lane_width': wp.lane_width,
+            'lateral_offset': float(np.dot([loc.x - lane_vec.x, loc.y - lane_vec.y], right)),
+            'heading_error_deg': float((tf.rotation.yaw - wp.transform.rotation.yaw + 180.0) % 360.0 - 180.0),
+        })
+      nearest = {'any': (np.inf, None), 'front': (np.inf, None)}
+      n_within_20m = 0
+      for actor_id, actor in CarlaDataProvider.get_actors():
+        if actor is None or actor_id == hero.id:
+          continue
+        type_id = actor.type_id
+        if not type_id.startswith(('vehicle.', 'walker.', 'static.')):
+          continue
+        a_loc = CarlaDataProvider.get_location(actor)
+        if a_loc is None:
+          continue
+        rel = np.array([a_loc.x - loc.x, a_loc.y - loc.y])
+        dist = float(np.linalg.norm(rel))
+        if dist < 20.0:
+          n_within_20m += 1
+        if dist < nearest['any'][0]:
+          nearest['any'] = (dist, type_id)
+        lon = float(np.dot(rel, fwd))
+        lat = abs(float(np.cross(fwd, rel)))
+        if lon > 0.0 and lat < 3.0 and dist < nearest['front'][0]:
+          nearest['front'] = (dist, type_id)
+      for key, (dist, type_id) in nearest.items():
+        priv[f'nearest_{key}_dist'] = None if not np.isfinite(dist) else dist
+        priv[f'nearest_{key}_type'] = type_id
+      priv['actors_within_20m'] = n_within_20m
+      out['privileged'] = priv
+    except Exception as error:  # pylint: disable=broad-except
+      if not getattr(self, '_privileged_warned', False):
+        print(f'Privileged snapshot failed (continuing): {error}')
+        self._privileged_warned = True
+    return out
+
   def _log_temporal_step(self, timestamp, tick_data, predicted_path,
                          target_speed_probabilities, target_speed_scalar, control,
-                         pred_boxes=None, tfpp_flags=None):
-    """Write one complete policy/control observation as a JSONL record."""
+                         pred_boxes=None, tfpp_flags=None, write=True):
+    """Build (and by default write) one complete policy/control observation as a JSONL record."""
     state = np.asarray(self.state_log[-1], dtype=np.float64)
     speed = float(tick_data['speed'].item())
     yaw = float(state[2])
@@ -342,6 +423,14 @@ class SensorAgent(autonomous_agent.AutonomousAgent):
         'collisions': collisions,
     }
     record.update(tfpp_flags or {})
+    # Privileged simulator state for labels and failure analysis only. It must
+    # never be used as monitor input (see proposal Sec. 3.3).
+    record.update(self._privileged_snapshot())
+    if write:
+      self._write_temporal_record(record)
+    return record
+
+  def _write_temporal_record(self, record):
     self.temporal_writer.write(json.dumps(record, separators=(',', ':')) + '\n')
     self.temporal_writer.flush()
 
@@ -921,13 +1010,47 @@ class SensorAgent(autonomous_agent.AutonomousAgent):
       throttle = 0.0
       brake = True
 
+    # TF++'s own command, after its stuck / safety-box / stop-sign overrides. The temporal log and the
+    # monitor features always see this command (what TF++ wanted), as in the offline training data; the
+    # command actually sent to CARLA is logged as applied_steer / applied_throttle / applied_brake.
     tfpp_throttle, tfpp_brake = float(throttle), float(brake)
     oracle_cap_active = (self.oracle_cap_speed >= 0 and self.oracle_cap_start <= self.step <= self.oracle_cap_end)
+    tfpp_control = carla.VehicleControl(steer=float(steer), throttle=float(throttle), brake=float(brake))
+    tfpp_flags = {
+        'tfpp_emergency_stop': tfpp_emergency_stop,
+        'tfpp_force_move': bool(tfpp_force_move),
+        'tfpp_stop_sign_stop': bool(self.stop_sign_controller and stop_for_stop_sign),
+        # Built-in TF++ box check (unused by the driving stack); logged for baseline comparison only.
+        'tfpp_bb_in_front': bool(self.bb_detected_in_front_of_vehicle(gt_velocity, boxes=logged_boxes))
+                            if logged_boxes is not None else False,
+        **({'oracle_cap_active': bool(oracle_cap_active), 'oracle_cap_speed': self.oracle_cap_speed,
+            'tfpp_throttle': tfpp_throttle, 'tfpp_brake': tfpp_brake} if self.oracle_cap_speed >= 0 else {}),
+    }
+    record = self._log_temporal_step(
+        timestamp=timestamp,
+        tick_data=tick_data,
+        predicted_path=predicted_path,
+        target_speed_probabilities=pred_target_speed_ensemble,
+        target_speed_scalar=pred_target_speed_scalar,
+        control=tfpp_control,
+        pred_boxes=logged_boxes,
+        tfpp_flags=tfpp_flags,
+        write=False)
+
     if oracle_cap_active and speed > self.oracle_cap_speed:
       throttle = 0.0
       brake = True
 
+    # The monitor sees every logged record (same sequence as the offline logs); it can only act once moving.
+    if self.monitor is not None:
+      decision = self.monitor.step(record)
+      steer, throttle, brake = self.monitor.apply(decision, self.config, steer, throttle, brake,
+                                                  float(record['ego_speed']))
+      record.update(decision)
     control = carla.VehicleControl(steer=float(steer), throttle=float(throttle), brake=float(brake))
+    record.update({'applied_steer': float(control.steer), 'applied_throttle': float(control.throttle),
+                   'applied_brake': float(control.brake)})
+    self._write_temporal_record(record)
 
     if self.IS_BENCH2DRIVE:
       # TODO doesn't seem to work
@@ -943,28 +1066,6 @@ class SensorAgent(autonomous_agent.AutonomousAgent):
       self.control = carla.VehicleControl(0.0, 0.0, 1.0)
     else:
       self.control = control
-
-    # Log the control returned to CARLA after all TF++, stuck, stop-sign, and
-    # post-processing overrides have been applied.  `control` is the object
-    # returned below and is therefore the actual applied command.
-    self._log_temporal_step(
-        timestamp=timestamp,
-        tick_data=tick_data,
-        predicted_path=predicted_path,
-        target_speed_probabilities=pred_target_speed_ensemble,
-        target_speed_scalar=pred_target_speed_scalar,
-        control=control,
-        pred_boxes=logged_boxes,
-        tfpp_flags={
-            'tfpp_emergency_stop': tfpp_emergency_stop,
-            'tfpp_force_move': bool(tfpp_force_move),
-            'tfpp_stop_sign_stop': bool(self.stop_sign_controller and stop_for_stop_sign),
-            # Built-in TF++ box check (unused by the driving stack); logged for baseline comparison only.
-            'tfpp_bb_in_front': bool(self.bb_detected_in_front_of_vehicle(gt_velocity, boxes=logged_boxes))
-                                if logged_boxes is not None else False,
-            **({'oracle_cap_active': bool(oracle_cap_active), 'oracle_cap_speed': self.oracle_cap_speed,
-                'tfpp_throttle': tfpp_throttle, 'tfpp_brake': tfpp_brake} if self.oracle_cap_speed >= 0 else {}),
-        })
 
     return control
 

@@ -36,7 +36,9 @@ def panel(run, rec, first_hit, label):
     img = cv2.resize(img, (1440, 405))
     cap = rec.get("oracle_cap_active", False)
     lines = [f"{label} | step {rec['step']}  t={rec['timestamp']:.2f}s",
-             f"speed {rec['gt_ego']['speed']:.1f} m/s  throttle {rec['throttle']:.2f}  brake {rec['brake']:.0f}"]
+             f"speed {rec['gt_ego']['speed']:.1f} m/s  "
+             f"throttle {rec.get('applied_throttle', rec['throttle']):.2f}  "
+             f"brake {rec.get('applied_brake', rec['brake']):.0f}"]
     if "oracle_cap_speed" in rec:
         lines.append(f"oracle cap {rec['oracle_cap_speed']:.0f} m/s: {'ACTIVE' if cap else 'off'}"
                      f"  (TF++ wanted throttle {rec['tfpp_throttle']:.2f}, brake {rec['tfpp_brake']:.0f})")
