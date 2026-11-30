@@ -188,6 +188,17 @@ The monitor (gradient boosting on TF++ outputs + intent-aware box geometry, the 
 - **Speed cap vs hard brake:** no difference (+0.9 [−2.0, +3.8]). **TF++ signals vs speed only:** leans to TF++ signals (−3.3 [−7.4, +0.6]), not significant; speed-only interventions are barely better targeted than random.
 - **The 88-route, one-seed pilot was misleading:** it showed the monitor ≈ random. With 7.5× more data the difference is clear.
 
+**Videos** ([closed_loop/videos/](closed_loop/videos/README.md)): six routes replayed side by side under the different conditions, with the monitor's risk, the ground-truth time to collision, interventions, near-misses and collisions drawn on the video.
+
+| Situation | Route | Video |
+|---|---|---|
+| Merge into slow traffic: no monitor and random braking crash, monitor and oracle avoid it | 26408 | [route_26408_merge_crash_avoided.mp4](closed_loop/videos/route_26408_merge_crash_avoided.mp4) |
+| Left turn into traffic: no monitor and random braking crash, monitor avoids it | 28330 | [route_28330_left_turn_crash_avoided.mp4](closed_loop/videos/route_28330_left_turn_crash_avoided.mp4) |
+| Bicycle in the lane: near-miss in both, monitor keeps more margin | 25854 | [route_25854_bicycle_near_miss.mp4](closed_loop/videos/route_25854_bicycle_near_miss.mp4) |
+| Hazard at the side lane: near-miss, monitor fires during it | 25439 | [route_25439_side_hazard_near_miss.mp4](closed_loop/videos/route_25439_side_hazard_near_miss.mp4) |
+| Hazard at the side lane: monitor fires too late | 25381 | [route_25381_side_hazard_near_miss.mp4](closed_loop/videos/route_25381_side_hazard_near_miss.mp4) |
+| Accident blocking the road: monitor avoids the crash but deadlocks (the cost) | 2643 | [route_2643_accident_deadlock.mp4](closed_loop/videos/route_2643_accident_deadlock.mp4) |
+
 ---
 
 ## 3. Negative results

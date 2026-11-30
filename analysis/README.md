@@ -31,4 +31,6 @@ The live monitor is `src/online_monitor.py`, called from `SensorAgent.run_step` 
 | 6. Pool all conditions and seeds, paired route bootstrap | `closed_loop_final.py` | `analysis/data/closed_loop/final/` (`summary.md`, `means.csv`, `diffs.csv`, ...) |
 | 7. PDF report | `make_closed_loop_report.py` (uses styles from `make_report_pdf.py`) | `final/closed_loop_final_report.pdf` |
 
+**Videos.** `scripts/hpc/run_cl_videos.sbatch SEED ATTEMPT cond:route ...` reruns single routes with chase and bird's-eye cameras (`VIDEO_DIR`); `make_cl_videos.py --route R --conds c0 c3 ...` renders per-condition and side-by-side videos with the risk, ground-truth TTC, intervention, near-miss and collision overlay; `find_near_miss_routes.py` ranks routes with a near-miss alarm in every C0 seed and no collision. Selected videos: [docs/closed_loop/videos/](../docs/closed_loop/videos/README.md).
+
 `closed_loop_pool.py` is an earlier pooling script for a subset of conditions. Route groups for the crash/pass split: `data/closed_loop/pilot_routes.json`. Final outputs are copied to [docs/closed_loop/](../docs/closed_loop/).
