@@ -1,0 +1,68 @@
+{
+ "n_moving_steps": 53627,
+ "n_positive_steps": 5995,
+ "box_score_threshold": 0.3,
+ "speed_only": {
+  "n_features": 1,
+  "auroc": 0.5972468712029928,
+  "auprc": 0.15457706030877866,
+  "1_per_min": {
+   "threshold": 0.69373850361535,
+   "onsets_per_min": 0.9720997831836268,
+   "alarm_time_share": 0.0029067689595196683,
+   "warned_ge_1s": 0.02586206896551724,
+   "warned_ge_2s": 0.008620689655172414,
+   "n_failures": 116
+  },
+  "2_per_min": {
+   "threshold": 0.6789214606496898,
+   "onsets_per_min": 1.9727907364608896,
+   "alarm_time_share": 0.008315265302232493,
+   "warned_ge_1s": 0.07758620689655173,
+   "warned_ge_2s": 0.05172413793103448,
+   "n_failures": 116
+  }
+ },
+ "outputs+intent+map": {
+  "n_features": 50,
+  "auroc": 0.6940128278436039,
+  "auprc": 0.2341875119962819,
+  "1_per_min": {
+   "threshold": 0.8004846190215176,
+   "onsets_per_min": 0.9720997831836268,
+   "alarm_time_share": 0.009435086130899908,
+   "warned_ge_1s": 0.12931034482758622,
+   "warned_ge_2s": 0.08620689655172414,
+   "n_failures": 116
+  },
+  "2_per_min": {
+   "threshold": 0.7396891185962886,
+   "onsets_per_min": 1.9727907364608896,
+   "alarm_time_share": 0.01810774105930285,
+   "warned_ge_1s": 0.19827586206896552,
+   "warned_ge_2s": 0.13793103448275862,
+   "n_failures": 116
+  }
+ },
+ "outputs+intent+map+boxes": {
+  "n_features": 63,
+  "auroc": 0.7780545728259161,
+  "auprc": 0.33574713661681077,
+  "1_per_min": {
+   "threshold": 0.8253785210981732,
+   "onsets_per_min": 0.9720997831836268,
+   "alarm_time_share": 0.006695098996926449,
+   "warned_ge_1s": 0.20689655172413793,
+   "warned_ge_2s": 0.09482758620689655,
+   "n_failures": 116
+  },
+  "2_per_min": {
+   "threshold": 0.7322445956042429,
+   "onsets_per_min": 1.9727907364608896,
+   "alarm_time_share": 0.019441995663672537,
+   "warned_ge_1s": 0.3017241379310345,
+   "warned_ge_2s": 0.15517241379310345,
+   "n_failures": 116
+  }
+ }
+}

@@ -1,0 +1,357 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\gesec}[1]{$\geq$#1\,s}
+
+\begin{document}
+
+\title{Seeing but Not Stopping: Collision Analysis and\\Runtime Intervention for End-to-End Driving Policies}
+
+\author{\IEEEauthorblockN{Daniel Cai, Hassaan Muzammil, Nhi Nguyen}
+\IEEEauthorblockA{CMPE 249 Intelligent Autonomous Systems, San Jos\'e State University\\
+Code: \url{https://github.com/hassaanmuzammil/Commit-Or-Recover}\qquad
+Video: \textcolor{red}{[video link to be added]}}}
+
+\maketitle
+
+\begin{abstract}
+End-to-end driving policies map sensor input directly to a driving plan. When they crash, it is hard to tell why, or whether the crash could have been foreseen from the policy itself. We study the collisions of two frozen policies with different architectures, TransFuser++ (TF++) and DriveTransformer, on all 220 Bench2Drive routes in CARLA. We log every policy output, classify each collision by whether the policy had detected the actor it hit, train a gradient-boosted monitor that predicts a collision within 3\,s from the policy's outputs alone, and run the monitor inside TF++ to slow the car when it fires. Both policies mostly crash while seeing the hazard: in 86\% (TF++) and 67\% (DriveTransformer) of collisions, the struck actor had been detected but the policy did not brake in time. Consistent with this, the most useful monitor input is the policy's planned path checked against its own detected boxes, while output instability and confidence add little. At 2 false alarms per minute, this check raises the share of collisions warned at least 1\,s ahead from 39\% to 54\% for TF++ and from 20\% to 30\% for DriveTransformer. In closed loop over 3 seeds, the monitor lowers the share of TF++ routes with a collision from 29.7\% to 24.5\% ($-5.2$ points, 95\% CI $[-8.9, -1.4]$), while random braking at the same rate has no effect. The cost is 3.5 points more deadlocks. A ground-truth oracle reaches 17.0\%, so the monitor captures about 40\% of the reachable reduction.
+\end{abstract}
+
+\begin{IEEEkeywords}
+end-to-end driving, runtime monitoring, failure analysis, collision prediction, CARLA, Bench2Drive
+\end{IEEEkeywords}
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+End-to-end driving policies replace the hand-built perception, prediction and planning stack with one network trained by imitation~\cite{chitta2023transfuser,jaeger2023hidden,hu2023uniad,jiang2023vad,jia2025drivetransformer}. They are evaluated in closed loop in the CARLA simulator~\cite{dosovitskiy2017carla}, and Bench2Drive~\cite{jia2024bench2drive} tests them on 220 short routes with interactive scenarios such as unprotected turns, merges and obstacle detours. Strong policies still collide often on these routes: in our runs, TF++ ends 26\% of routes with a collision and DriveTransformer 53\%. Benchmark scores tell us how often a policy fails, but not why, and not whether the failure was visible in the policy's own outputs before it happened.
+
+This matters for deployment. A large policy is expensive to retrain, but a light runtime monitor that watches its outputs and slows the car when a collision is likely can be added without touching it. Most runtime monitors look for signs that a model is uncertain, inconsistent over time, or facing unusual inputs~\cite{stocco2020selforacle,grewal2024uq,ayerdi2023marmot,agia2024sentinel,sinha2024aesop}. Whether these signals mark the crashes of end-to-end driving policies is an open question.
+
+We ask: \emph{why do frozen end-to-end driving policies collide, which of their outputs warn of a collision, and does acting on that warning prevent collisions in closed loop?} We answer it in four steps (Fig.~\ref{fig:pipeline}), the first three applied to two policies with different architectures, TF++~\cite{jaeger2023hidden} and DriveTransformer~\cite{jia2025drivetransformer}:
+\begin{enumerate}
+\item \textbf{Bench2Drive runs.} Each policy drives all 220 routes while we log every output at 20\,Hz.
+\item \textbf{Collision analysis.} One automatic analysis, identical for both policies, checks whether the policy had detected the actor it hit and whether it braked in time.
+\item \textbf{Monitor.} A gradient-boosted classifier predicts a collision within 3\,s from the policy's outputs, and a feature-group ablation shows which outputs carry the warning.
+\item \textbf{Closed-loop evaluation.} We run the monitor live inside TF++, cap the car's speed when it fires, and compare against random braking at the same rate and a ground-truth oracle.
+\end{enumerate}
+
+Our claim is that both policies mostly fail by \emph{confident commitment}: they detect the hazard and continue. The signal that predicts a crash is therefore a conflict between the policy's plan and its own perception, not instability or low confidence, and acting on this signal prevents collisions that slowing down at random does not. Our contributions are:
+\begin{itemize}
+\item A shared collision analysis of TF++ and DriveTransformer on all 220 Bench2Drive routes: 86\% and 67\% of their collisions happen after the struck actor was detected.
+\item A monitor and feature ablation for both policies: the planned path checked against the policy's own boxes is the only feature group whose removal clearly hurts prediction, while instability and confidence signals do not mark crashes.
+\item A closed-loop evaluation of 6 conditions $\times$ 3 seeds $\times$ 220 routes: the monitor reduces collisions by 5.2 points, random braking does not, and the price is more deadlocks.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=#1!70!black, fill=#1!8, rounded corners=2pt, align=center, text width=3.45cm, minimum height=1.55cm, inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, draw=black!70}]
+  \node[box=gray] (pol) {\textbf{Frozen policy}\\TF++ or DriveTransformer\\sensors $\to$ boxes, plan,\\steering, throttle, brake};
+  \node[box=blue, right=0.45cm of pol] (log) {\textbf{1. Bench2Drive runs}\\220 routes in CARLA\\all outputs logged at 20\,Hz\\(+ ground truth for labels)};
+  \node[box=orange, right=0.45cm of log] (col) {\textbf{2. Collision analysis}\\was the struck actor\\detected? did the policy\\brake in time?};
+  \node[box=teal, right=0.45cm of col] (mon) {\textbf{3. Monitor}\\gradient-boosted trees on\\policy outputs only:\\collision within 3\,s?};
+  \node[box=red, below=0.55cm of mon] (cl) {\textbf{4. Closed loop (TF++)}\\monitor fires $\to$ cap target\\speed at $0.5\times$ for $\geq$1\,s};
+  \draw[arr] (pol) -- (log);
+  \draw[arr] (log) -- (col);
+  \draw[arr] (col) -- (mon);
+  \draw[arr] (mon) -- (cl);
+  \draw[arr, dashed] (cl.west) -| node[pos=0.3, above, font=\scriptsize]{speed cap only; the policy keeps steering} (pol.south);
+\end{tikzpicture}
+\caption{Study overview. Steps 1--3 are run for both policies with the same code. Step 4 runs the monitor live inside TF++. Ground truth is used only for labels and analysis, never as a monitor input.}
+\label{fig:pipeline}
+\end{figure*}
+
+%======================================================================
+\section{Related Work}
+\label{sec:related}
+%======================================================================
+\textbf{End-to-end driving.} TransFuser~\cite{chitta2023transfuser} fuses camera and LiDAR features with a transformer. TF++~\cite{jaeger2023hidden} splits its output into a path and a target-speed distribution. UniAD~\cite{hu2023uniad} and VAD~\cite{jiang2023vad} chain perception, prediction and planning inside one network. DriveTransformer~\cite{jia2025drivetransformer} runs these tasks in parallel with attention between task queries, sensor features and past frames, without building dense bird's-eye-view features. Bench2Drive~\cite{jia2024bench2drive} evaluates such policies in closed loop on 220 routes covering 44 scenario types. We use two of these policies and this benchmark, and study how they fail rather than how often.
+
+\textbf{Runtime failure prediction.} SelfOracle~\cite{stocco2020selforacle} predicts misbehaviour from the reconstruction error of an autoencoder. Grewal et al.~\cite{grewal2024uq} use Monte Carlo dropout and deep ensembles. MarMot~\cite{ayerdi2023marmot} checks whether outputs stay consistent under input transformations. Sharifi et al.~\cite{sharifi2025forecasting} forecast a safety metric over time. Sentinel~\cite{agia2024sentinel} monitors the temporal consistency of a generative policy's actions, and AESOP~\cite{sinha2024aesop} detects anomalous scenes in a language-model embedding space. EvoEye~\cite{cheng2026evoeye} learns a temporal monitor over the messages of a modular driving stack. Most of these methods assume that failures come with uncertainty, inconsistency or unusual inputs. We test this assumption on end-to-end driving policies and find that their crashes look confident and stable. The warning comes instead from comparing the plan with the policy's own detections.
+
+\textbf{Monitoring with intervention.} Argus~\cite{wang2025argus} monitors the trajectories of end-to-end systems and hands control to a rule-based fallback when it detects a hazard. ADReFT~\cite{cheng2025adreft} learns a state monitor and a repair action with reinforcement fine-tuning. Our intervention is deliberately simple: the policy keeps steering and only its target speed is capped. To isolate the value of the monitor, we compare it against random braking at the same rate and against a ground-truth oracle.
+
+%======================================================================
+\section{Method}
+\label{sec:method}
+%======================================================================
+\subsection{Policies and Logging}
+Both policies are frozen and use their public pretrained checkpoints. \textbf{TF++}~\cite{jaeger2023hidden} takes camera and LiDAR input. It outputs boxes for vehicles and pedestrians, a path of 10 waypoints (about 11\,m ahead) and a probability distribution over 8 target-speed classes; a PID controller turns these into steering, throttle and brake. \textbf{DriveTransformer-Large}~\cite{jia2025drivetransformer} takes camera input. It outputs 3D boxes with class scores and a trajectory of 30 points spaced 0.1\,s apart, which a controller follows.
+
+We added a logger to each agent. At every 20\,Hz simulation step it records all policy outputs, the ego state and the route command. For labels and analysis only, it also records every actor within 60\,m and the exact simulation frame of each collision; the monitor never sees these. DriveTransformer makes a new prediction every second step, so between predictions we move its held boxes and path into the current ego frame.
+
+\subsection{Collision Analysis}
+\label{sec:collision-method}
+For each route whose first failure is a collision, we find the struck actor and follow it over the 3\,s before contact. The actor counts as detected at a step if one of the policy's boxes matches its position. For DriveTransformer we keep boxes with a score of at least 0.3 and map vehicles, trucks and bicycles to a vehicle class and pedestrians to a pedestrian class, matching the classes TF++ outputs. Each collision gets one mechanism:
+\begin{itemize}
+\item \emph{Static object}: a static prop such as a construction cone. TF++ has no box class for these, and we drop DriveTransformer's cone and sign classes to match.
+\item \emph{Struck by other}: the ego car was stopped or slow ($<$1\,m/s), or it was hit from behind.
+\item \emph{Not detected}: the actor was in range but boxed in fewer than 25\% of the steps between 2\,s and 0.25\,s before contact.
+\item \emph{Detected, reacted late}: the actor was detected, and the final braking run began at least 0.5\,s before contact.
+\item \emph{Detected, no reaction}: the actor was detected, and braking began less than 0.5\,s before contact, or not at all.
+\end{itemize}
+We call the last two \emph{commitment} failures: the policy saw the actor and did not stop in time. The analysis code was written for TF++ and runs unchanged on DriveTransformer, whose logs are first converted into the TF++ format.
+
+\subsection{Collision Monitor}
+\label{sec:monitor-method}
+At each step, the monitor predicts from the policy's outputs alone whether a collision follows within 3\,s.
+
+\textbf{Features.} We compute 63 features in seven groups (Table~\ref{tab:features}) from the current and past outputs only. The \emph{plan vs own boxes} group is intent-aware geometry. We roll the planned path forward in time at the planned speed and test it against the policy's own boxes, which we track across frames to estimate their velocity. This gives the time to collision along the plan, the minimum clearance, the post-encroachment time and a conflict flag. We add a constant-turn-rate time to collision that ignores the plan, and 1\,s minima and trends. For DriveTransformer, the planned speed is the distance covered by the first second of its trajectory. It outputs no speed distribution, so its confidence features are constant.
+
+\begin{table}[t]
+\centering\small
+\caption{Monitor features: 63 per step, in seven groups. History features use 0.5--2\,s windows.}
+\label{tab:features}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.95cm}>{\raggedright\arraybackslash}p{5.45cm}r}
+\toprule
+Group & Features & \# \\
+\midrule
+Ego motion & speed, acceleration, yaw rate, recent change in speed, peak yaw rate & 6 \\
+Controls & steering, throttle, brake, recent brake share and mean throttle & 5 \\
+Planned speed & planned speed, its gap to current speed, recent change & 4 \\
+Confidence & entropy, top probability and margin of the target-speed distribution (TF++ only) & 5 \\
+Path shape & lateral offset, heading and curvature of the path end, route command, recent change & 7 \\
+Temporal instability & path disagreement between consecutive plans, divergence between consecutive speed distributions, steering reversals and variation, pedal switches, jerk & 23 \\
+Plan vs own boxes & time to collision, clearance, post-encroachment time and conflict along the plan; constant-turn-rate time to collision; nearest box in the ego corridor; box count; 1\,s minima & 13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Model and training.} We use scikit-learn's histogram-based gradient-boosted trees~\cite{pedregosa2011sklearn}, similar to LightGBM~\cite{ke2017lightgbm}: 300 trees, learning rate 0.05, 31 leaves, at least 200 samples per leaf and balanced class weights. Training uses steps where the car moves faster than 2\,m/s, up to the first failure. Five-fold cross-validation is grouped by route, so every score comes from a model that never saw that route. The score is smoothed with an exponential moving average over about 0.5\,s.
+
+\textbf{Evaluation.} A monitor is useful only if it warns early and rarely raises false alarms, so we compare all monitors at the same false-alarm budget. Each monitor's threshold is set so that it starts 1 or 2 alarms per minute of normal moving driving (steps more than 6\,s from any failure). The main metric is \emph{warned \gesec{1}}: the share of collisions with an alarm between 3\,s and 1\,s before contact. We also report warned \gesec{2} and the step-level AUROC.
+
+\subsection{Closed-Loop Intervention}
+\label{sec:cl-method}
+The monitor runs live inside the TF++ agent at every step. When its smoothed score crosses the threshold, fixed offline at 2 false alarms per minute, the target speed is capped at half the speed at alarm onset. The cap holds for at least 1\,s and is released when the score falls below a lower threshold. TF++ keeps steering throughout. Each route is scored by the cross-validation fold model that never saw it. The closed-loop monitor is trained on TF++ logs from 3 traffic seeds and has 67 features: the 63 above, TF++'s target point (2 features), and the junction flag and lane width (2 features), which can be read from the route map. We compare six conditions:
+\begin{itemize}
+\item \textbf{C0, none}: the monitor runs but never acts.
+\item \textbf{C1, speed-only}: the same intervention, triggered by a monitor that uses only ego speed.
+\item \textbf{C3, monitor (cap)}: our monitor with the speed cap.
+\item \textbf{C3b, monitor (brake)}: the same alarms, with full braking instead of the cap.
+\item \textbf{C5, random}: interventions at random times, matched to C3's rate and duration.
+\item \textbf{C6, oracle}: intervenes when the ground-truth time to collision along TF++'s plan drops below 1.5\,s.
+\end{itemize}
+Each condition drives all 220 routes with traffic seeds 100, 200 and 300. Differences are paired by route and seed, with 95\% confidence intervals from a bootstrap that resamples routes.
+
+%======================================================================
+\section{Experiments}
+\label{sec:experiments}
+%======================================================================
+\subsection{Setup and Protocol}
+All runs use CARLA 0.9.15 and the 220 Bench2Drive routes. Every comparison between TF++ and DriveTransformer (driving results, collision analysis, monitor and ablation) uses one run per route with traffic seed 100 for both policies. TF++ was also run with seeds 200 and 300, giving 659 route runs with 197 failures in total. We use these runs as supporting evidence for the monitor and to train the closed-loop monitor. Closed-loop evaluation covers TF++ only, because running DriveTransformer live needs GPU time we did not have. With 56 TF++ and 116 DriveTransformer collisions, differences of about 10 points in warned rates are within noise, so we give bootstrap intervals for the main comparisons.
+
+\subsection{Driving Results}
+\begin{table}[t]
+\centering\small
+\caption{Bench2Drive results, one run per route (traffic seed 100). TF++ produced no result on one route, so it has 219 routes and 39 lane-merge routes.}
+\label{tab:driving}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrr}
+\toprule
+ & TF++ & DriveTransformer \\
+\midrule
+Driving score & 78.8 & 63.8 \\
+Route completion (\%) & 99.3 & 93.6 \\
+Failed routes & 61 (28\%) & 121 (55\%) \\
+Routes ending in a collision & 56 (26\%) & 117 (53\%) \\
+Median speed at impact (m/s) & 10.6 & 4.8 \\
+\midrule
+\multicolumn{3}{l}{\textit{Collisions by scenario family (share of the family's routes)}} \\
+Junction (75 routes) & 13 (17\%) & 43 (57\%) \\
+Obstacle detour (50) & 20 (40\%) & 33 (66\%) \\
+Lane merge (40) & 15 (38\%) & 17 (43\%) \\
+Vulnerable road user crossing (25) & 5 (20\%) & 15 (60\%) \\
+Cut-in / hazard (30) & 3 (10\%) & 9 (30\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+DriveTransformer fails about twice as often as TF++ (Table~\ref{tab:driving}). It is not a reckless driver: it hits other actors at a median speed of 4.8\,m/s, against 10.6\,m/s for TF++, and logs 3,907 minimum-speed infractions against 173 for TF++. Its collisions cluster at junctions and obstacle detours. TF++ collides most during obstacle detours and lane merges.
+
+\subsection{Collision Analysis: Both Policies Crash While Seeing the Hazard}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_mechanism.pdf}
+\caption{Collision mechanism (seed 100), from the same analysis code for both policies. Red shades are commitment failures: the struck actor was detected, but the policy did not stop in time.}
+\label{fig:mechanism}
+\end{figure}
+
+For both policies, most collisions are commitment failures (Fig.~\ref{fig:mechanism}). TF++ had detected the struck actor and failed to stop in time in 48 of its 56 collisions (86\%). In 33 of them it did not brake in time at all, and in 15 it braked too late. DriveTransformer did the same in 78 of 117 collisions (67\%). Measured another way, the struck actor was already boxed 1\,s before impact in 91\% of checkable TF++ collisions (50 of 55) and 79\% of DriveTransformer collisions (91 of 115). Both policies collide most often in side-swipes (TF++ 20, DriveTransformer 29) and head-on collisions (12 and 28).
+
+The policies differ mainly in perception. Actors that were never detected cause 14\% of DriveTransformer's collisions (16), against one TF++ collision. DriveTransformer is also more often hit while slow or stopped (11 collisions, against 2). Commitment failures happen in every scenario family. For DriveTransformer they are most frequent at junctions (31) and obstacle detours (21); for TF++, at obstacle detours (16), junctions (13) and lane merges (12). So a stronger perception module would not prevent most of these collisions: the policy already knows where the other actor is.
+
+\subsection{Which Outputs Warn of a Collision}
+\label{sec:features}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_feature_groups.pdf}
+\caption{Feature-group ablation (seed 100, same model and cross-validation as the monitor). (a) Step-level AUROC of a model trained on one group. (b) Change in AUROC when one group is removed from the full 63-feature model (full model: 0.842 for TF++, 0.778 for DriveTransformer). Only removing \emph{plan vs own boxes} clearly hurts both policies. DriveTransformer has no speed distribution, so its confidence group is constant.}
+\label{fig:features}
+\end{figure*}
+
+\textbf{Plan vs own boxes carries the warning.} We trained the monitor on each feature group alone, and on the full set with one group removed (Fig.~\ref{fig:features}). The plan-vs-own-boxes group is the strongest single group for both policies (AUROC 0.77 for TF++ and 0.73 for DriveTransformer). It is also the only group whose removal clearly hurts. Without it, AUROC falls by 0.057 for TF++ and 0.084 for DriveTransformer, and warned \gesec{1} falls from 54\% to 39\% and from 30\% to 20\%. Removing any other group changes AUROC by at most 0.012. Ego motion, controls, planned speed and path shape each predict collisions to some degree on their own (AUROC 0.61--0.71), but the other groups already contain what they add.
+
+\begin{table}[t]
+\centering\small
+\caption{Telling junction crashes apart from successful junction turns (TF++, seed 100). AUROC with 95\% CI; 0.5 is chance. Below 0.5, the signal is \emph{higher} during successful turns than before crashes.}
+\label{tab:instability}
+\begin{tabular}{lc}
+\toprule
+Signal (1\,s window) & AUROC \\
+\midrule
+Plan vs own boxes (collision risk) & \textbf{0.80} [0.65, 0.92] \\
+Target-speed divergence between frames & 0.64 [0.47, 0.78] \\
+Ego speed & 0.30 [0.12, 0.49] \\
+Path disagreement between frames & 0.28 [0.12, 0.46] \\
+Steering variation & 0.15 [0.02, 0.32] \\
+Path end-point jitter & 0.04 [0.00, 0.09] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Instability and confidence do not mark crashes.} Temporal-instability features predict collisions to some degree on their own (AUROC 0.75 for TF++, 0.68 for DriveTransformer). This is mostly because they rise whenever the car manoeuvres. Table~\ref{tab:instability} compares the moments before TF++'s junction crashes with the peak of successful junction turns, taken at least 8\,s away from any contact. Path disagreement, steering variation and end-point jitter are \emph{lower} before crashes than during successful turns. Only the plan-vs-own-boxes risk separates the two (AUROC 0.80). In the ablation, removing the instability group does not lower AUROC for either policy. For TF++ it does halve the collisions warned \gesec{2} ahead (32\% to 16\%), so short history adds lead time rather than detection. For DriveTransformer it does not (16\% with the group, 22\% without). TF++'s confidence features are weak alone (warned \gesec{1}: 9\%), and removing them changes nothing.
+
+\subsection{Monitor Results}
+\label{sec:monitor-results}
+\begin{table}[t]
+\centering\small
+\caption{Monitor results. Warned = share of collisions (failures for 3 seeds) with an alarm at least 1 or 2\,s ahead, at 1 or 2 false-alarm onsets per minute of normal driving. Route-grouped 5-fold cross-validation.}
+\label{tab:monitor}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lrcccc}
+\toprule
+ & & & \multicolumn{2}{c}{Warned \gesec{1} (\%)} & Warned \gesec{2} \\
+\cmidrule(lr){4-5}
+Monitor features & \# & AUROC & 1/min & 2/min & 2/min (\%) \\
+\midrule
+\multicolumn{6}{l}{\textit{TF++, seed 100 (56 collisions)}} \\
+Speed only & 1 & 0.64 & 2 & 9 & 5 \\
+Policy outputs & 50 & 0.79 & 25 & 39 & 20 \\
+\quad + plan vs own boxes & 63 & \textbf{0.84} & \textbf{34} & \textbf{54} & \textbf{32} \\
+\midrule
+\multicolumn{6}{l}{\textit{DriveTransformer, seed 100 (116 collisions)}} \\
+Speed only & 1 & 0.60 & 3 & 8 & 5 \\
+Policy outputs & 50 & 0.69 & 13 & 20 & 14 \\
+\quad + plan vs own boxes & 63 & \textbf{0.78} & \textbf{21} & \textbf{30} & \textbf{16} \\
+\midrule
+\multicolumn{6}{l}{\textit{TF++, 3 seeds (197 failures; adds target point and map)}} \\
+Speed only & 1 & 0.63 & 4 & 19 & 4 \\
+Policy outputs + map & 54 & 0.77 & 17 & 33 & 18 \\
+\quad + plan vs own boxes & 67 & \textbf{0.83} & \textbf{26} & \textbf{43} & \textbf{18} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:monitor} shows the same order in every setting. Speed alone warns of few collisions, the policy outputs help, and checking the plan against the policy's own boxes adds the most. At 2 false alarms per minute, when the alarm is on for about 2\% of normal driving time, the full monitor warns of 54\% of TF++ collisions and 30\% of DriveTransformer collisions at least 1\,s ahead. A paired route bootstrap gives the gain from the boxes: $+14$ ($[+2, +28]$) points warned \gesec{1} for TF++ and $+10$ ($[+2, +19]$) points for DriveTransformer, and $+0.057$ ($[+0.024, +0.091]$) and $+0.084$ ($[+0.060, +0.107]$) in AUROC. On the 3-seed TF++ data, the boxes add 10 points warned \gesec{1} (95\% CI $[+1, +19]$).
+
+The monitor is weaker for DriveTransformer for three reasons. First, 14\% of its collisions involve actors it never detected, and no monitor built on its outputs can see those. Second, it has fewer inputs: it outputs no speed distribution and does not log its target point in the ego frame. With TF++'s target point added, TF++'s monitor rises to 59\% warned \gesec{1} (AUROC 0.87), so missing inputs matter. Third, DriveTransformer spends much of each route slow or stopped, which leaves fewer moving steps to learn from (53,627 against 44,008 for TF++, despite twice as many collisions). The 3-seed TF++ monitor warns of fewer failures than the seed-100 one (43\% against 54\%). The larger set has more varied failures, and the seed-100 estimate from 56 collisions has an uncertainty of about $\pm$12 points.
+
+\subsection{Closed-Loop Evaluation}
+\label{sec:closed-loop}
+\begin{table*}[t]
+\centering\small
+\caption{Closed-loop results for TF++: 220 routes $\times$ seeds 100, 200, 300 per condition (means). $\Delta$ collision is the paired difference from C0 with a 95\% route-bootstrap CI. Justified = share of interventions during a real hazard (ground-truth time to collision along TF++'s plan below 1.5\,s). Route time is simulated seconds.}
+\label{tab:closedloop}
+\begin{tabular}{llrrrrrr}
+\toprule
+ & Intervenes when & Collision (\%) & $\Delta$ collision (points) & Driving score & Deadlock (\%) & Route time (s) & Justified (\%) \\
+\midrule
+C0 none & never (monitor only logs) & 29.7 & -- & 82.6 & 7.1 & 34.1 & -- \\
+C5 random & at random, matched to C3's rate and duration & 30.0 & $+0.3$ $[-2.6, +3.2]$ & 82.6 & 7.0 & 34.5 & 18 \\
+C1 speed-only & speed-only monitor fires & 27.9 & $-1.8$ $[-4.8, +1.2]$ & 83.5 & 6.8 & 35.0 & 27 \\
+\textbf{C3 monitor (cap)} & \textbf{our monitor fires} & \textbf{24.5} & $\mathbf{-5.2}$ $[-8.9, -1.4]$ & \textbf{84.4} & 10.6 & 41.4 & \textbf{56} \\
+C3b monitor (brake) & same, full brake instead of cap & 25.5 & $-4.2$ $[-8.0, -0.6]$ & 84.1 & 10.0 & 41.6 & 52 \\
+C6 oracle & ground-truth time to collision $<$1.5\,s & 17.0 & $-12.7$ $[-17.7, -8.0]$ & 88.3 & 8.5 & 40.8 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_closed_loop.pdf}
+\caption{Closed-loop results for TF++. Left: routes with a collision (bars: mean over 3 seeds; dots: individual seeds). Right: routes that end in a deadlock. The monitor (blue) lowers collisions in every seed, while random braking at the same rate does not; the price is more deadlocks.}
+\label{fig:closedloop}
+\end{figure*}
+
+\textbf{The monitor prevents collisions.} Running the monitor live lowers the share of routes with a collision from 29.7\% to 24.5\%, a paired difference of $-5.2$ points (95\% CI $[-8.9, -1.4]$; Table~\ref{tab:closedloop}). The reduction appears in each seed (Fig.~\ref{fig:closedloop}). On seed 100 alone, the setting of the offline comparison, collisions fall from 30.5\% to 25.5\%. On the 44 routes that crashed in every earlier run, collisions fall from 92\% to 67\%. On 44 routes that never crashed earlier, they change from 7.6\% to 9.1\%. The driving score rises by 1.8 points, which is not significant ($[-0.1, +3.9]$).
+
+\textbf{It is not just driving slower.} Random braking at the same rate and duration has no effect ($+0.3$ points, $[-2.6, +3.2]$), and the monitor beats it by 5.5 points ($[-8.9, -2.0]$). The monitor's interventions are better timed: 56\% happen during a real hazard, against 18\% for random braking. A monitor that uses only speed intervenes during a real hazard 27\% of the time and does not lower collisions significantly ($-1.8$, $[-4.8, +1.2]$). The difference between our monitor and the speed-only monitor ($-3.3$, $[-7.4, +0.6]$) is not significant. Capping the speed and braking fully give the same result ($+0.9$ for braking, $[-2.0, +3.8]$).
+
+\textbf{It reaches about 40\% of what is possible.} The ground-truth oracle lowers collisions by 12.7 points, so our monitor captures 40\% of the oracle's reduction (95\% CI $[14\%, 67\%]$). Even the oracle leaves 17\% of routes with a collision: slowing down at the right moment cannot prevent every crash.
+
+%======================================================================
+\section{Failure Analysis, Negative Results and Limitations}
+\label{sec:limitations}
+%======================================================================
+\subsection{Failure Analysis}
+\textbf{Deadlocks are the price of intervention.} The monitor adds 3.5 points of deadlocks ($[+1.8, +5.5]$) and 7.3\,s of route time ($[+4.0, +11.2]$). Random braking causes no extra deadlocks ($-0.2$, $[-1.5, +1.2]$), so they come from \emph{where} the monitor stops the car: next to obstacles. Once stopped there, TF++'s built-in LiDAR safety check prevents it from creeping forward again. A fallback that releases the cap once the hazard has passed should reduce this cost.
+
+\textbf{Many ``false'' alarms are near-misses.} The offline label counts every alarm without a crash as false, including alarms during real hazards that resolved by luck. On the 3-seed TF++ data, about half (51\%) of the full monitor's false alarms happened while TF++'s plan was on course to hit a real actor within 1.5\,s. Counting these as justified raises warned \gesec{1} from 43\% to 58\%. This check uses ground-truth geometry of the same kind as the monitor's box features, so it favours geometric monitors. We therefore report it only next to the crash-only numbers. The 56\% justified share of live interventions (Table~\ref{tab:closedloop}) agrees with it.
+
+\textbf{What the monitor cannot catch.} Actors the policy never detects (14\% of DriveTransformer collisions), static props, and being hit from behind are out of reach for a monitor built on the policy's outputs. TF++ detects pedestrians poorly (38\% recall in our logs), so pedestrian collisions are also hard to warn of.
+
+\subsection{Negative Results}
+\begin{itemize}
+\item \textbf{Instability is not a crash signal.} We set out to test whether policies become unstable before they fail. They do not: successful manoeuvres are less stable than crashes (Table~\ref{tab:instability}), and removing the instability features does not lower AUROC.
+\item \textbf{Confidence adds nothing.} TF++'s target-speed entropy and margin do not improve the monitor, and DriveTransformer exposes no confidence at all.
+\item \textbf{More model or more history did not help.} A GRU over 3\,s of raw outputs did not beat the tree model, and history longer than 1\,s did not help.
+\item \textbf{Simple false-alarm fixes failed.} Separate thresholds per driving context and hard rules such as ``alarm only if a box is near the plan'' did not improve the monitor at the same false-alarm rate. Smoothing the score over 0.5\,s did help.
+\item \textbf{A small pilot was misleading.} An 88-route, one-seed closed-loop pilot showed the monitor no better than random braking. The full run, with 7.5$\times$ more route runs, shows a clear difference.
+\end{itemize}
+
+\subsection{Limitations}
+DriveTransformer was evaluated on one seed and offline only. Its closed-loop evaluation needs CARLA and the policy running together on a GPU, which we did not have. Its monitor also lacks inputs that TF++ provides. The collision taxonomy depends on fixed thresholds (25\% detection share, 0.5\,s braking onset), and DriveTransformer's results depend on the 0.3 box-score threshold; a different threshold would move collisions between the ``not detected'' and ``detected'' groups. The closed-loop runs are separate executions from the logging runs. Their no-monitor baseline at seed 100 (30.5\% of routes with any collision) differs from the logging run (26\% of routes whose first failure is a collision), because the two count collisions differently and CARLA traffic is not fully deterministic. Finally, we test one checkpoint per policy, in simulation, on short Bench2Drive routes.
+
+%======================================================================
+\section{Conclusion and Future Work}
+%======================================================================
+We asked why frozen end-to-end driving policies collide and whether their own outputs can warn in time. For two policies with different architectures, the answer is the same. Most collisions happen after the policy has detected the actor it hits: it commits to a manoeuvre and does not stop in time. The useful warning signal is therefore the conflict between the policy's plan and its own detections, not instability or low confidence. Run live inside TF++, a monitor built on this signal lowers collisions by 5.2 points, while random braking at the same rate does not. It captures about 40\% of what a ground-truth oracle achieves, at the cost of more deadlocks.
+
+Next steps are a fallback that releases the speed cap once the hazard has passed, to remove the deadlock cost; closed-loop evaluation of DriveTransformer and of newer policies; more seeds for tighter intervals; and training labels that count near-misses as hazards, which would give many more positive examples than crashes alone.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\appendix
+\section*{Appendix: Reproducibility}
+All code and commands are in the repository linked on the first page, and its \texttt{README.md} gives the full command sequence. The result files behind every number are in \texttt{paper/data/} and \texttt{docs/closed\_loop/}; raw step logs are too large for the repository. Table~\ref{tab:repro} maps each result to the code that produces it.
+
+\begin{table*}[h]
+\centering\small
+\caption{Where each result comes from in the repository.}
+\label{tab:repro}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{6.8cm}>{\raggedright\arraybackslash}p{4.8cm}}
+\toprule
+Result & Code & Output \\
+\midrule
+Bench2Drive runs and logging & \texttt{carla\_garage/team\_code/sensor\_agent.py}, \texttt{scripts/hpc/} & \texttt{results/bench2drive\_*/logs/} \\
+Driving results, collision analysis (Table~\ref{tab:driving}, Fig.~\ref{fig:mechanism}) & \texttt{src/analyze\_failures.py} (TF++), \texttt{src/dt\_collision\_analysis.py} (DriveTransformer) & \texttt{paper/data/*\_collision\_summary.json} \\
+Junction crashes vs.\ successful turns (Table~\ref{tab:instability}) & \texttt{src/ew\_analysis.py} & \texttt{paper/data/tfpp\_seed100\_safe\_vs\_failure\_auroc.csv} \\
+Monitor, seed 100 (Table~\ref{tab:monitor}) & \texttt{src/tfpp\_monitor\_seed100.py}, \texttt{src/dt\_monitor.py} & \texttt{paper/data/*\_seed100\_monitor\_report.json} \\
+Feature-group ablation (Fig.~\ref{fig:features}) & \texttt{src/feature\_groups.py} & \texttt{paper/data/feature\_groups.csv} \\
+Boxes vs.\ no boxes bootstrap & \texttt{src/bootstrap\_boxes\_seed100.py} & \texttt{paper/data/bootstrap\_boxes\_seed100.csv} \\
+Monitor, 3 seeds; near-miss analysis & \texttt{analysis/train\_online\_monitor.py}, \texttt{analysis/near\_miss\_eval.py} & \texttt{analysis/data/closed\_loop/monitor\_offline\_report.json} \\
+Live monitor and intervention & \texttt{src/online\_monitor.py}, \texttt{scripts/hpc/run\_cl.sh} & per-condition run folders \\
+Closed-loop results (Table~\ref{tab:closedloop}, Fig.~\ref{fig:closedloop}) & \texttt{analysis/closed\_loop\_eval.py}, \texttt{analysis/closed\_loop\_final.py} & \texttt{docs/closed\_loop/} \\
+Figures & \texttt{paper/make\_figures.py} & \texttt{paper/figures/} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\end{document}

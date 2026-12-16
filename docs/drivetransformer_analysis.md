@@ -25,12 +25,12 @@ Closed-loop evaluation (step 4) was **not** run. It needs a GPU to run CARLA and
 | Failed routes | 61 / 219 (28%) | **121 / 220 (55%)** |
 | Routes ending in a collision | 56 | **117 (53%)** |
 | Struck actor detected 1 s before impact | 91% | 79% |
-| Monitor: collisions warned ≥ 1 s ahead, 2 false alarms/min | 43% (3 seeds, slides) | **30%** (1 seed) |
+| Monitor: collisions warned ≥ 1 s ahead, 2 false alarms/min (same 63 features) | 54% | **30%** |
 
 - **DriveTransformer is a weaker driver.** It crashes on about twice as many routes as TF++.
 - **The main failure is the same: it detects the actor and commits anyway.** In 60 of the 117 collisions (51%), it had boxed the struck actor and did not react in time. It reacted too late in a further 18 (15%).
 - **It also misses more actors.** 16 collisions (14%) are perception misses, compared with 1 for TF++.
-- **The monitor recipe transfers.** Checking the plan against the policy's own boxes is again the strongest signal. It lifts early warning from 20% to 30% at 2 false alarms per minute. The absolute numbers are lower than TF++'s, for the reasons in [Section 5](#5-caveats).
+- **The monitor recipe transfers.** Checking the plan against the policy's own boxes is again the strongest signal. It lifts early warning from 20% to 30% at 2 false alarms per minute (TF++, same recipe and seed: 39% to 54%). The absolute numbers are lower than TF++'s, for the reasons in [Section 5](#5-caveats).
 
 ## 2. What ran
 
@@ -98,7 +98,7 @@ The data has 53,627 moving steps (5,995 positive) from 216 routes, with 116 coll
 | Outputs + intent + map | 50 | 0.69 | 13% | 20% | 14% |
 | **+ plan vs own boxes** | 63 | **0.78** | **21%** | **30%** | **16%** |
 
-TF++ at 2/min, from the slides: 19% → 33% → 43%. The ordering and the gain from boxes match.
+TF++ seed 100 with the identical recipe and features (`src/tfpp_monitor_seed100.py`): AUROC 0.64 → 0.79 → 0.84; warned ≥ 1 s at 2/min 9% → 39% → 54%. Gain from boxes (paired route bootstrap, `src/bootstrap_boxes_seed100.py`): TF++ +14 points [+2, +28], DriveTransformer +10 [+2, +19]. TF++ over 3 seeds (197 failures, 67 features incl. target point and map): 19% → 33% → 43%. The ordering and the gain from boxes match in every setting.
 
 ## 5. Caveats
 

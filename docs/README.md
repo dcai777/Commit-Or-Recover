@@ -1,5 +1,8 @@
 # Commit or Recover
 
+> **Note.** This is the chronological research log for TF++. The final, consistent results for both TF++ and DriveTransformer (one seed each, one automatic collision analysis) are in the [paper](../paper/main.tex) and the [root README](../README.md). Where numbers here differ (for example, the manual "64% planning" attribution in Finding 1), the paper is authoritative.
+
+
 **Research question:**
 
 > Does temporal inconsistency in TransFuser++'s predicted paths, target-speed distributions, and control outputs provide earlier and more selective warning of closed-loop driving failures than instantaneous geometric checks or single-frame confidence measures?
