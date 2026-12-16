@@ -2,7 +2,7 @@
 
 CMPE 249 Intelligent Autonomous Systems, San José State University, Fall 2026 · Team: Daniel Cai, Hassaan Muzammil, Nhi Nguyen
 
-**Paper:** [paper/main.tex](paper/main.tex) (PDF: build with the steps under [Paper](#paper)) · **Video:** _link to be added_
+**Paper:** [paper/main.tex](paper/main.tex) · **Bench2Drive logs (TF++ and DriveTransformer):** [Google Drive](https://drive.google.com/drive/folders/1wpFGsNN5nvYdgsQoSS7e0hlvUOUxs5YJ?usp=sharing)
 
 The project started as "Commit or Recover", a temporal-instability monitor for TransFuser++. The repository name stays; the research question changed with the evidence (see [Negative results](#negative-results)).
 
@@ -54,7 +54,7 @@ Feature ablation (step 3): removing the *plan vs own boxes* group lowers AUROC b
 | `scripts/` | Route runners, HPC jobs (`scripts/hpc/run_cl.sh` runs one closed-loop condition), oracle and video tools |
 | `docs/` | Setup guide, research log ([docs/README.md](docs/README.md)), DriveTransformer report, closed-loop outputs and videos ([docs/closed_loop/](docs/closed_loop/)) |
 | `notebooks/` | Exploratory TF++ perception, planning and control analysis |
-| `results/` | Run logs and analysis outputs (git-ignored: too large; the files the paper uses are copied to `paper/data/`) |
+| `results/` | Run logs and analysis outputs (git-ignored: too large; download from [Google Drive](https://drive.google.com/drive/folders/1wpFGsNN5nvYdgsQoSS7e0hlvUOUxs5YJ?usp=sharing); the files the paper uses are copied to `paper/data/`) |
 
 ## Setup
 
@@ -69,6 +69,9 @@ UV="uv run --no-project --with numpy --with pandas --with scikit-learn --with py
 ## Reproducing the paper
 
 ### 1. Bench2Drive runs (GPU)
+
+To skip this step, download the logged runs for both policies from [Google Drive](https://drive.google.com/drive/folders/1wpFGsNN5nvYdgsQoSS7e0hlvUOUxs5YJ?usp=sharing) and place them under `results/`.
+
 
 TF++ on all 220 routes with logging: [docs/setup.md](docs/setup.md) sections 8–10 and `scripts/run_scene_logging.sh`. Logs go to `results/bench2drive_tf++/` and `results/bench2drive_drivetransformer/` (`logs/<route>/`, `checkpoints/<route>.json`).
 
