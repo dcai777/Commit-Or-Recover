@@ -2,7 +2,7 @@
 
 Hassaan Muzammil, Nhi Nguyen, Daniel Cai · MS-CMPE, San José State University, Fall 2026 (CMPE 249)
 
-**Paper:** [Plan_Against_Perception.pdf](paper/Plan_Against_Perception.pdf) ([LaTeX source](paper/Plan_Against_Perception_latex.zip)) · **Video:** [Google Drive](https://drive.google.com/file/d/1J3CEhZn8xbiCHr4Zjw15oXPzaPwLLKz-/view?usp=sharing) · **Bench2Drive logs (TF++ and DriveTransformer):** [Google Drive](https://drive.google.com/drive/folders/1wpFGsNN5nvYdgsQoSS7e0hlvUOUxs5YJ?usp=sharing)
+[Paper](paper/Plan_Against_Perception.pdf) · [Video](https://drive.google.com/file/d/1f_OnyCDQkaXJYupkguZ2zkF-pEhxKZfD/view?usp=sharing)
 
 The project started as "Commit or Recover", a temporal-instability monitor for TransFuser++. The repository keeps that name, but the hypothesis was rejected (see [Negative results](#negative-results)).
 
