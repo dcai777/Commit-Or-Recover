@@ -35,6 +35,29 @@ Protocol: every TF++ vs DriveTransformer comparison uses one run per route with 
 
 Feature ablation (step 3): removing the *plan vs own boxes* group lowers AUROC by 0.057 (TF++) and 0.084 (DriveTransformer); removing any other group changes it by at most 0.012. TF++ 3-seed monitor (197 failures), as supporting evidence: 19% → 33% → 43% warned ≥ 1 s.
 
+### Figures
+
+**Why they crash.** Both policies mostly hit an actor they had already detected (red shades).
+
+![Collision mechanism for TF++ and DriveTransformer](paper/figures/fig_mechanism.png)
+
+**Which outputs warn.** Only removing the *plan vs own boxes* features clearly hurts the monitor, for both policies.
+
+![Feature-group ablation](paper/figures/fig_feature_groups.png)
+
+**Closed loop (TF++).** The monitor lowers collisions in every seed (dots); random braking at the same rate does not. The cost is more deadlocks.
+
+![Closed-loop collisions and deadlocks](paper/figures/fig_closed_loop.png)
+
+### Videos
+
+Each video replays one route under several conditions, stacked and in sync, with the monitor's risk, the true time to collision and any collision drawn on top. Click a thumbnail to open the video; all six are described in [docs/closed_loop/videos/](docs/closed_loop/videos/README.md).
+
+| Left turn into traffic (route 28330) | Merge into slow traffic (route 26408) |
+|---|---|
+| [![route 28330](docs/closed_loop/videos/route_28330_left_turn_crash_avoided.jpg)](docs/closed_loop/videos/route_28330_left_turn_crash_avoided.mp4) | [![route 26408](docs/closed_loop/videos/route_26408_merge_crash_avoided.jpg)](docs/closed_loop/videos/route_26408_merge_crash_avoided.mp4) |
+| No monitor and random braking crash; our monitor slows the car and it turns after the traffic passes. Same outcome in all 3 seeds. | No monitor and random braking crash; the monitor and the oracle avoid the crash. |
+
 ### Negative results
 
 - **Temporal instability is not a crash signal.** Junction crashes vs successful junction turns (TF++, seed 100): path disagreement AUROC 0.28, steering variation 0.15, end-point jitter 0.04 (below 0.5 = higher during *successful* turns). Plan vs own boxes: 0.80.

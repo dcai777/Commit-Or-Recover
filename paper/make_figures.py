@@ -20,7 +20,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({'font.family': 'serif', 'font.size': 8, 'axes.spines.top': False, 'axes.spines.right': False,
                      'pdf.fonttype': 42, 'axes.titlesize': 8})
 BLUE, ORANGE, GREY = '#2c6fbb', '#e07b28', '#9a9a9a'
-PREVIEW = os.environ.get('PREVIEW_DIR')  # optional PNG copies for a quick look
+PREVIEW = os.environ.get('PREVIEW_DIR')  # optional PNG copies (README uses PREVIEW_DIR=paper/figures)
 
 
 def save(fig, name):
