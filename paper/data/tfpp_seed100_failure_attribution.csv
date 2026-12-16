@@ -1,0 +1,62 @@
+route,scenario,situation,other,ego speed,boxed share,plan conflict onset (s),conflict from own boxes (s),max cross-track (m),attribution,confidence,evidence
+24781,HardBreakRoute,rear-end (lead vehicle),vehicle.mercedes,5.9,1.0,1.5,1.1,0.05,planning,high,"actor boxed, conflict visible 1.5 s ahead, car followed the plan"
+25358,StaticCutIn,rear-end (lead vehicle),vehicle.ford,3.2,1.0,0.5,1.6,0.03,planning,medium,"actor boxed, conflict visible 1.6 s ahead, car followed the plan"
+26396,StaticCutIn,rear-end (lead vehicle),vehicle.audi,9.4,1.0,1.5,1.4000000000000001,0.11,planning,high,"actor boxed, conflict visible 1.5 s ahead, car followed the plan"
+2050,SignalizedJunctionRightTurn,junction turn / crossing,vehicle.audi,10.2,1.0,2.0,2.5500000000000003,0.47,planning,high,"actor boxed, conflict visible 2.6 s ahead, car followed the plan"
+2084,NonSignalizedJunctionLeftTurn,junction turn / crossing,vehicle.audi,10.5,1.0,0.5,1.25,0.38,planning,medium,"actor boxed, conflict visible 1.2 s ahead, car followed the plan"
+2091,NonSignalizedJunctionLeftTurn,junction turn / crossing,vehicle.audi,5.1,1.0,2.0,1.85,0.37,planning,high,"actor boxed, conflict visible 2.0 s ahead, car followed the plan"
+26990,NonSignalizedJunctionLeftTurn,junction turn / crossing,vehicle.mercedes,10.2,1.0,0.0,1.05,0.15,planning,medium,"actor boxed, conflict visible 1.1 s ahead, car followed the plan"
+2881,NonSignalizedJunctionLeftTurn,junction turn / crossing,vehicle.chevrolet,10.4,1.0,0.5,1.6,0.27,planning,medium,"actor boxed, conflict visible 1.6 s ahead, car followed the plan"
+3670,NonSignalizedJunctionRightTurn,junction turn / crossing,vehicle.ford,9.7,1.0,3.0,1.5,0.51,planning,medium,"actor boxed, conflict visible 3.0 s ahead, car followed the plan"
+3936,SignalizedJunctionLeftTurn,junction turn / crossing,vehicle.dodge,8.9,1.0,1.0,1.4500000000000002,0.24,planning,high,"actor boxed, conflict visible 1.5 s ahead, car followed the plan"
+4468,SignalizedJunctionLeftTurn,junction turn / crossing,vehicle.ford,10.5,1.0,0.5,1.4500000000000002,0.31,planning,medium,"actor boxed, conflict visible 1.5 s ahead, car followed the plan"
+4669,SignalizedJunctionLeftTurn,junction turn / crossing,vehicle.nissan,10.4,1.0,0.5,1.4500000000000002,0.3,planning,medium,"actor boxed, conflict visible 1.5 s ahead, car followed the plan"
+4683,SignalizedJunctionLeftTurn,junction turn / crossing,vehicle.audi,9.8,1.0,1.0,1.5,0.34,planning,high,"actor boxed, conflict visible 1.5 s ahead, car followed the plan"
+11755,EnterActorFlow,junction turn / crossing,vehicle.nissan,9.7,1.0,1.0,1.25,0.01,planning,high,"actor boxed, conflict visible 1.2 s ahead, car followed the plan"
+23659,HighwayExit,merge / exit,vehicle.dodge,4.3,1.0,3.0,2.35,0.15,planning,high,"actor boxed, conflict visible 3.0 s ahead, car followed the plan"
+23918,InterurbanActorFlow,junction turn / crossing,vehicle.lincoln,13.5,1.0,1.0,1.05,0.64,planning,medium,"actor boxed, conflict visible 1.1 s ahead, car followed the plan"
+3785,MergerIntoSlowTraffic,lane change,vehicle.dodge,13.6,1.0,0.5,1.0,0.34,planning,medium,"actor boxed, conflict visible 1.0 s ahead, car followed the plan"
+1790,HazardAtSideLane,obstacle bypass,vehicle.ford,9.8,1.0,3.0,2.0500000000000003,0.24,planning,high,"actor boxed, conflict visible 3.0 s ahead, car followed the plan"
+1825,ConstructionObstacleTwoWays,obstacle bypass,vehicle.chevrolet,11.1,1.0,0.5,1.8,0.23,planning,medium,"actor boxed, conflict visible 1.8 s ahead, car followed the plan"
+2509,ConstructionObstacle,obstacle bypass,vehicle.audi,10.8,1.0,0.5,1.0,0.51,planning,medium,"actor boxed, conflict visible 1.0 s ahead, car followed the plan"
+25383,ParkedObstacle,obstacle bypass,vehicle.nissan,10.1,1.0,0.5,1.0,0.35,planning,medium,"actor boxed, conflict visible 1.0 s ahead, car followed the plan"
+25424,ConstructionObstacleTwoWays,obstacle bypass,vehicle.chevrolet,13.5,0.9047619047619048,1.5,1.4500000000000002,0.6,planning,medium,"actor boxed, conflict visible 1.5 s ahead, car followed the plan"
+25857,AccidentTwoWays,obstacle bypass,vehicle.mini,12.7,1.0,3.0,0.75,0.53,planning,medium,"actor boxed, conflict visible 3.0 s ahead, car followed the plan"
+2643,AccidentTwoWays,obstacle bypass,vehicle.nissan,11.0,1.0,2.0,2.0,0.15,planning,high,"actor boxed, conflict visible 2.0 s ahead, car followed the plan"
+2664,ParkedObstacleTwoWays,obstacle bypass,vehicle.dodge,9.8,1.0,1.0,0.0,0.42,planning,medium,"actor boxed, conflict visible 1.0 s ahead, car followed the plan"
+26956,SignalizedJunctionRightTurn,junction turn / crossing,vehicle.mercedes,12.0,1.0,0.5,0.9500000000000001,0.37,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 1.0 s ahead"
+27018,SignalizedJunctionRightTurn,other vehicle conflict,vehicle.dodge,8.5,1.0,0.5,0.45,0.25,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 0.5 s ahead"
+23670,HighwayExit,junction turn / crossing,vehicle.dodge,11.4,1.0,0.5,0.65,0.65,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 0.7 s ahead"
+23687,HighwayExit,junction turn / crossing,vehicle.mercedes,11.7,0.8571428571428571,0.5,0.6000000000000001,0.68,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 0.6 s ahead"
+23901,InterurbanActorFlow,static object,static,11.5,nan,0.0,0.0,0.46,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 0.0 s ahead"
+24092,MergerIntoSlowTrafficV2,junction turn / crossing,vehicle.lincoln,17.8,1.0,0.5,0.5,0.69,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 0.5 s ahead"
+3048,MergerIntoSlowTraffic,lane change,vehicle.lincoln,8.4,1.0,0.5,0.9,0.65,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 0.9 s ahead"
+3800,MergerIntoSlowTraffic,lane change,vehicle.lincoln,14.9,1.0,0.5,0.6000000000000001,0.63,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 0.6 s ahead"
+1852,AccidentTwoWays,obstacle bypass,vehicle.dodge,12.3,1.0,0.5,0.5,0.52,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 0.5 s ahead"
+24795,ConstructionObstacle,obstacle bypass,vehicle.dodge,8.6,1.0,0.5,0.8,0.83,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 0.8 s ahead"
+2534,Accident,obstacle bypass,vehicle.ford,16.1,1.0,0.5,0.9,0.54,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 0.9 s ahead"
+25439,HazardAtSideLane,obstacle bypass,vehicle.nissan,7.2,1.0,0.5,0.8,0.48,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 0.8 s ahead"
+2802,InvadingTurn,obstacle bypass,vehicle.audi,9.7,1.0,0.0,0.45,0.53,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 0.5 s ahead"
+3472,VehicleOpensDoorTwoWays,obstacle bypass,vehicle.dodge,7.2,1.0,0.0,0.0,0.02,"planning, late conflict",low,"actor boxed, car followed its plans, conflict visible only 0.0 s ahead"
+1833,ConstructionObstacleTwoWays,static object,static,12.0,0.0,0.5,0.0,0.7,perception,high,static object never boxed (TF++ has no class for it)
+20920,ConstructionObstacleTwoWays,static object,static,13.3,0.0,0.0,0.0,0.32,perception,high,static object never boxed (TF++ has no class for it)
+2606,ConstructionObstacleTwoWays,static object,static,11.2,0.0,1.0,0.0,0.96,perception,high,static object never boxed (TF++ has no class for it)
+3564,InvadingTurn,static object,static,10.8,0.0,3.0,0.0,0.34,perception,high,static object never boxed (TF++ has no class for it)
+24211,DynamicObjectCrossing,pedestrian / cyclist,walker.pedestrian,14.0,0.047619047619047616,2.0,0.0,0.03,perception,high,actor boxed only 5% of the decision window
+24224,DynamicObjectCrossing,pedestrian / cyclist,walker.pedestrian,16.0,0.2857142857142857,2.0,0.35000000000000003,0.03,perception,medium,actor boxed only 29% of the decision window
+17569,SequentialLaneChange,lane change,vehicle.mercedes,16.5,1.0,0.5,0.45,1.5,control,low,car left its plan by 1.5 m before any conflict was visible (lane change at speed: some lag is normal)
+17655,SequentialLaneChange,lane change,vehicle.ford,17.5,1.0,0.5,0.6000000000000001,1.1,control,low,car left its plan by 1.1 m before any conflict was visible (lane change at speed: some lag is normal)
+2283,MergerIntoSlowTraffic,lane change,vehicle.dodge,15.6,1.0,0.5,0.7000000000000001,1.02,control,low,car left its plan by 1.0 m before any conflict was visible (lane change at speed: some lag is normal)
+1792,HazardAtSideLane,obstacle bypass,vehicle.audi,18.7,1.0,0.5,0.9,1.19,control,medium,car left its plan by 1.2 m before any conflict was visible
+26950,OppositeVehicleRunningRedLight,junction turn / crossing,vehicle.dodge,11.3,0.6190476190476191,1.0,0.0,0.45,mixed,medium,"conflict visible, but actor boxed only 62%"
+17569,SequentialLaneChange,lane change,vehicle.audi,14.9,1.0,1.5,0.8,1.21,mixed,medium,"conflict visible, but car also left its plan by 1.2 m"
+3482,VehicleOpensDoorTwoWays,obstacle bypass,vehicle.chevrolet,19.1,1.0,1.0,2.3000000000000003,2.71,mixed,medium,"conflict visible, but car also left its plan by 2.7 m"
+24206,ParkingCrossingPedestrian,pedestrian / cyclist,walker.pedestrian,10.9,0.6190476190476191,1.5,0.9500000000000001,0.34,mixed,medium,"conflict visible, but actor boxed only 62%"
+3731,VehicleTurningRoutePedestrian,pedestrian / cyclist,walker.pedestrian,7.6,0.5714285714285714,1.5,0.0,0.53,mixed,medium,"conflict visible, but actor boxed only 57%"
+2201,EnterActorFlow,struck while stopped / from behind,vehicle.mercedes,10.3,1.0,2.0,1.4500000000000002,0.38,external / uncertain,medium,ego stopped or hit from behind
+23659,HighwayExit,struck while stopped / from behind,vehicle.dodge,0.0,1.0,3.0,0.0,nan,external / uncertain,high,ego stopped or hit from behind
+23771,MergerIntoSlowTrafficV2,struck while stopped / from behind,vehicle.mercedes,0.6,1.0,0.5,1.05,0.08,external / uncertain,medium,ego stopped or hit from behind
+23901,InterurbanActorFlow,static object,static,0.0,nan,0.0,0.0,nan,external / uncertain,high,ego stopped or hit from behind
+23901,InterurbanActorFlow,static object,static,0.0,nan,0.0,0.0,nan,external / uncertain,high,ego stopped or hit from behind
+25439,HazardAtSideLane,struck while stopped / from behind,vehicle.nissan,0.0,1.0,3.0,2.35,nan,external / uncertain,high,ego stopped or hit from behind
+3255,ParkingCrossingPedestrian,pedestrian / cyclist,walker.pedestrian,0.4,1.0,3.0,0.0,0.0,external / uncertain,high,ego stopped or hit from behind

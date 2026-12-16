@@ -1,0 +1,62 @@
+route,scenario,situation,max cross-track 0.5 s ahead (m),median target - actual speed (m/s),brake matches rule,override active,braking at impact
+11755,EnterActorFlow,junction turn / crossing,0.01,0.73,1.0,False,False
+17569,SequentialLaneChange,lane change,1.5,4.64,1.0,False,False
+17569,SequentialLaneChange,lane change,1.21,6.67,1.0,False,False
+17655,SequentialLaneChange,lane change,1.1,2.52,1.0,False,True
+1790,HazardAtSideLane,obstacle bypass,0.24,0.81,1.0,False,False
+1792,HazardAtSideLane,obstacle bypass,1.19,1.2,1.0,False,False
+1825,ConstructionObstacleTwoWays,obstacle bypass,0.23,2.9,1.0,False,False
+1833,ConstructionObstacleTwoWays,static object,0.7,5.29,1.0,False,True
+1852,AccidentTwoWays,obstacle bypass,0.52,2.0,1.0,False,False
+2050,SignalizedJunctionRightTurn,junction turn / crossing,0.47,0.17,1.0,False,False
+2084,NonSignalizedJunctionLeftTurn,junction turn / crossing,0.38,0.57,1.0,False,False
+2091,NonSignalizedJunctionLeftTurn,junction turn / crossing,0.37,4.22,1.0,False,True
+20920,ConstructionObstacleTwoWays,static object,0.32,3.38,1.0,False,True
+2201,EnterActorFlow,struck while stopped / from behind,0.38,0.25,1.0,False,True
+2283,MergerIntoSlowTraffic,lane change,1.02,7.13,1.0,False,False
+23659,HighwayExit,merge / exit,0.15,0.12,1.0,False,True
+23659,HighwayExit,struck while stopped / from behind,,-0.0,0.97,True,False
+23670,HighwayExit,junction turn / crossing,0.65,0.41,1.0,False,True
+23687,HighwayExit,junction turn / crossing,0.68,1.24,1.0,False,True
+23771,MergerIntoSlowTrafficV2,struck while stopped / from behind,0.08,-9.0,1.0,False,False
+23901,InterurbanActorFlow,static object,0.46,0.78,1.0,False,False
+23901,InterurbanActorFlow,static object,,2.24,0.16,True,True
+23901,InterurbanActorFlow,static object,,0.52,0.08,True,True
+23918,InterurbanActorFlow,junction turn / crossing,0.64,4.84,1.0,False,False
+24092,MergerIntoSlowTrafficV2,junction turn / crossing,0.69,-0.05,1.0,False,False
+24206,ParkingCrossingPedestrian,pedestrian / cyclist,0.34,-1.85,1.0,False,True
+24211,DynamicObjectCrossing,pedestrian / cyclist,0.03,-0.06,1.0,False,False
+24224,DynamicObjectCrossing,pedestrian / cyclist,0.03,-0.21,1.0,False,False
+24781,HardBreakRoute,rear-end (lead vehicle),0.05,-0.31,1.0,False,True
+24795,ConstructionObstacle,obstacle bypass,0.83,-0.78,1.0,False,False
+2509,ConstructionObstacle,obstacle bypass,0.51,3.69,1.0,False,True
+2534,Accident,obstacle bypass,0.54,3.97,1.0,False,False
+25358,StaticCutIn,rear-end (lead vehicle),0.03,0.0,1.0,False,False
+25383,ParkedObstacle,obstacle bypass,0.35,0.52,1.0,False,True
+25424,ConstructionObstacleTwoWays,obstacle bypass,0.6,1.76,1.0,False,False
+25439,HazardAtSideLane,obstacle bypass,0.48,-4.48,1.0,False,True
+25439,HazardAtSideLane,struck while stopped / from behind,,-0.0,0.97,True,False
+25857,AccidentTwoWays,obstacle bypass,0.53,2.91,1.0,False,False
+2606,ConstructionObstacleTwoWays,static object,0.96,4.82,1.0,False,True
+26396,StaticCutIn,rear-end (lead vehicle),0.11,0.01,1.0,False,True
+2643,AccidentTwoWays,obstacle bypass,0.15,4.37,1.0,False,False
+2664,ParkedObstacleTwoWays,obstacle bypass,0.42,7.06,1.0,False,False
+26950,OppositeVehicleRunningRedLight,junction turn / crossing,0.45,1.61,1.0,False,False
+26956,SignalizedJunctionRightTurn,junction turn / crossing,0.37,0.86,1.0,False,False
+26990,NonSignalizedJunctionLeftTurn,junction turn / crossing,0.15,13.31,1.0,False,False
+27018,SignalizedJunctionRightTurn,other vehicle conflict,0.25,1.74,1.0,False,True
+2802,InvadingTurn,obstacle bypass,0.53,0.13,1.0,False,False
+2881,NonSignalizedJunctionLeftTurn,junction turn / crossing,0.27,0.48,1.0,False,True
+3048,MergerIntoSlowTraffic,lane change,0.65,-0.74,1.0,False,True
+3255,ParkingCrossingPedestrian,pedestrian / cyclist,0.0,-0.62,1.0,False,True
+3472,VehicleOpensDoorTwoWays,obstacle bypass,0.02,-0.43,1.0,False,False
+3482,VehicleOpensDoorTwoWays,obstacle bypass,2.71,1.26,1.0,False,False
+3564,InvadingTurn,static object,0.34,0.17,1.0,False,True
+3670,NonSignalizedJunctionRightTurn,junction turn / crossing,0.51,0.47,1.0,False,True
+3731,VehicleTurningRoutePedestrian,pedestrian / cyclist,0.53,0.56,1.0,False,False
+3785,MergerIntoSlowTraffic,lane change,0.34,4.61,1.0,False,False
+3800,MergerIntoSlowTraffic,lane change,0.63,7.44,1.0,False,True
+3936,SignalizedJunctionLeftTurn,junction turn / crossing,0.24,2.59,1.0,False,False
+4468,SignalizedJunctionLeftTurn,junction turn / crossing,0.31,4.84,1.0,False,True
+4669,SignalizedJunctionLeftTurn,junction turn / crossing,0.3,4.68,1.0,False,True
+4683,SignalizedJunctionLeftTurn,junction turn / crossing,0.34,1.81,1.0,False,False

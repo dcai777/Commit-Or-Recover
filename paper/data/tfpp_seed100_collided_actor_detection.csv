@@ -1,0 +1,56 @@
+route,scenario,actor,3 s,2 s,1 s
+1790,HazardAtSideLane,vehicle.ford.mustang,detected,detected,detected
+1792,HazardAtSideLane,vehicle.audi.tt,detected,detected,detected
+1825,ConstructionObstacleTwoWays,vehicle.chevrolet.impala,out of range / not logged,detected,detected
+1852,AccidentTwoWays,vehicle.dodge.charger_police_2020,missed,detected,detected
+2050,SignalizedJunctionRightTurn,vehicle.audi.tt,out of range / not logged,detected,detected
+2084,NonSignalizedJunctionLeftTurn,vehicle.audi.tt,out of range / not logged,out of range / not logged,detected
+2091,NonSignalizedJunctionLeftTurn,vehicle.audi.tt,out of range / not logged,detected,detected
+2201,EnterActorFlow,vehicle.mercedes.coupe_2020,out of range / not logged,out of range / not logged,detected
+2283,MergerIntoSlowTraffic,vehicle.dodge.charger_2020,out of range / not logged,detected,detected
+2509,ConstructionObstacle,vehicle.audi.tt,detected,detected,detected
+2534,Accident,vehicle.ford.mustang,detected,detected,detected
+2643,AccidentTwoWays,vehicle.nissan.patrol_2021,out of range / not logged,detected,detected
+2664,ParkedObstacleTwoWays,vehicle.dodge.charger_police_2020,detected,detected,detected
+2802,InvadingTurn,vehicle.audi.tt,detected,detected,detected
+2881,NonSignalizedJunctionLeftTurn,vehicle.chevrolet.impala,out of range / not logged,out of range / not logged,detected
+3048,MergerIntoSlowTraffic,vehicle.lincoln.mkz_2020,out of range / not logged,detected,detected
+3255,ParkingCrossingPedestrian,walker.pedestrian.0039,detected,detected,detected
+3472,VehicleOpensDoorTwoWays,vehicle.dodge.charger_police_2020,out of range / not logged,detected,detected
+3482,VehicleOpensDoorTwoWays,vehicle.chevrolet.impala,out of range / not logged,detected,detected
+3482,VehicleOpensDoorTwoWays,vehicle.mercedes.coupe_2020,detected,detected,detected
+3670,NonSignalizedJunctionRightTurn,vehicle.ford.mustang,detected,detected,detected
+3731,VehicleTurningRoutePedestrian,walker.pedestrian.0011,detected,detected,detected
+3785,MergerIntoSlowTraffic,vehicle.dodge.charger_2020,out of range / not logged,detected,detected
+3800,MergerIntoSlowTraffic,vehicle.lincoln.mkz_2020,out of range / not logged,out of range / not logged,detected
+3936,SignalizedJunctionLeftTurn,vehicle.dodge.charger_2020,out of range / not logged,out of range / not logged,detected
+4468,SignalizedJunctionLeftTurn,vehicle.ford.mustang,out of range / not logged,out of range / not logged,detected
+4669,SignalizedJunctionLeftTurn,vehicle.nissan.patrol_2021,out of range / not logged,out of range / not logged,detected
+4683,SignalizedJunctionLeftTurn,vehicle.audi.tt,out of range / not logged,out of range / not logged,detected
+11755,EnterActorFlow,vehicle.nissan.patrol_2021,out of range / not logged,out of range / not logged,detected
+17569,SequentialLaneChange,vehicle.mercedes.coupe_2020,detected,detected,detected
+17569,SequentialLaneChange,vehicle.audi.tt,detected,detected,detected
+17569,SequentialLaneChange,vehicle.lincoln.mkz_2017,detected,detected,detected
+17655,SequentialLaneChange,vehicle.ford.mustang,detected,detected,detected
+23659,HighwayExit,vehicle.dodge.charger_2020,detected,detected,detected
+23670,HighwayExit,vehicle.dodge.charger_2020,out of range / not logged,out of range / not logged,detected
+23687,HighwayExit,vehicle.mercedes.coupe_2020,detected,detected,detected
+23771,MergerIntoSlowTrafficV2,vehicle.mercedes.coupe_2020,detected,detected,detected
+23918,InterurbanActorFlow,vehicle.lincoln.mkz_2020,detected,detected,detected
+24092,MergerIntoSlowTrafficV2,vehicle.lincoln.mkz_2017,detected,detected,detected
+24206,ParkingCrossingPedestrian,walker.pedestrian.0039,out of range / not logged,missed,detected
+24211,DynamicObjectCrossing,walker.pedestrian.0011,missed,missed,detected
+24224,DynamicObjectCrossing,walker.pedestrian.0011,missed,missed,missed
+24781,HardBreakRoute,vehicle.mercedes.coupe_2020,detected,detected,detected
+24795,ConstructionObstacle,vehicle.dodge.charger_2020,detected,detected,detected
+25358,StaticCutIn,vehicle.ford.crown,detected,detected,detected
+25383,ParkedObstacle,vehicle.nissan.patrol_2021,detected,detected,detected
+25424,ConstructionObstacleTwoWays,vehicle.chevrolet.impala,out of range / not logged,out of range / not logged,detected
+25439,HazardAtSideLane,vehicle.nissan.patrol_2021,detected,detected,detected
+25857,AccidentTwoWays,vehicle.mini.cooper_s_2021,out of range / not logged,detected,detected
+25857,AccidentTwoWays,vehicle.lincoln.mkz_2017,detected,detected,detected
+26396,StaticCutIn,vehicle.audi.tt,detected,detected,detected
+26950,OppositeVehicleRunningRedLight,vehicle.dodge.charger_police_2020,out of range / not logged,out of range / not logged,detected
+26956,SignalizedJunctionRightTurn,vehicle.mercedes.coupe_2020,out of range / not logged,detected,detected
+26990,NonSignalizedJunctionLeftTurn,vehicle.mercedes.coupe_2020,out of range / not logged,detected,detected
+27018,SignalizedJunctionRightTurn,vehicle.dodge.charger_2020,out of range / not logged,detected,detected

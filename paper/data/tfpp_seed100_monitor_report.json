@@ -1,0 +1,88 @@
+{
+ "n_moving_steps": 44008,
+ "n_positive_steps": 2892,
+ "speed_only": {
+  "n_features": 1,
+  "auroc": 0.6362588298908584,
+  "auprc": 0.10419015157358133,
+  "1_per_min": {
+   "threshold": 0.7619984593447953,
+   "onsets_per_min": 0.9981599576538199,
+   "alarm_time_share": 0.008746502659239281,
+   "warned_ge_1s": 0.017857142857142856,
+   "warned_ge_2s": 0.017857142857142856,
+   "n_failures": 56
+  },
+  "2_per_min": {
+   "threshold": 0.7408754179332391,
+   "onsets_per_min": 1.9963199153076399,
+   "alarm_time_share": 0.014821163007587023,
+   "warned_ge_1s": 0.08928571428571429,
+   "warned_ge_2s": 0.05357142857142857,
+   "n_failures": 56
+  }
+ },
+ "outputs+intent+map": {
+  "n_features": 50,
+  "auroc": 0.7851103671601058,
+  "auprc": 0.2762165414319336,
+  "1_per_min": {
+   "threshold": 0.7294302630098173,
+   "onsets_per_min": 0.9981599576538199,
+   "alarm_time_share": 0.008242381468505028,
+   "warned_ge_1s": 0.25,
+   "warned_ge_2s": 0.07142857142857142,
+   "n_failures": 56
+  },
+  "2_per_min": {
+   "threshold": 0.5671375840774999,
+   "onsets_per_min": 1.9963199153076399,
+   "alarm_time_share": 0.022004889975550123,
+   "warned_ge_1s": 0.39285714285714285,
+   "warned_ge_2s": 0.19642857142857142,
+   "n_failures": 56
+  }
+ },
+ "outputs+intent+map+boxes": {
+  "n_features": 63,
+  "auroc": 0.8419993825114707,
+  "auprc": 0.4638256919495566,
+  "1_per_min": {
+   "threshold": 0.6650289833960414,
+   "onsets_per_min": 0.9981599576538199,
+   "alarm_time_share": 0.0075870239205505004,
+   "warned_ge_1s": 0.3392857142857143,
+   "warned_ge_2s": 0.19642857142857142,
+   "n_failures": 56
+  },
+  "2_per_min": {
+   "threshold": 0.4349058857696946,
+   "onsets_per_min": 1.9963199153076399,
+   "alarm_time_share": 0.021047059713155042,
+   "warned_ge_1s": 0.5357142857142857,
+   "warned_ge_2s": 0.32142857142857145,
+   "n_failures": 56
+  }
+ },
+ "outputs+intent+map+boxes (+tp)": {
+  "n_features": 65,
+  "auroc": 0.8697439720188483,
+  "auprc": 0.5220780662240747,
+  "1_per_min": {
+   "threshold": 0.6084392337961617,
+   "onsets_per_min": 0.9981599576538199,
+   "alarm_time_share": 0.00950268444534066,
+   "warned_ge_1s": 0.42857142857142855,
+   "warned_ge_2s": 0.16071428571428573,
+   "n_failures": 56
+  },
+  "2_per_min": {
+   "threshold": 0.40739650061368593,
+   "onsets_per_min": 1.9963199153076399,
+   "alarm_time_share": 0.019181811307438307,
+   "warned_ge_1s": 0.5892857142857143,
+   "warned_ge_2s": 0.35714285714285715,
+   "n_failures": 56
+  }
+ }
+}
