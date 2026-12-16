@@ -52,7 +52,7 @@ Feature ablation (step 3): removing the *plan vs own boxes* group lowers AUROC b
 | `analysis/` | 3-seed dataset, near-miss analysis, live-monitor training and closed-loop evaluation ([analysis/README.md](analysis/README.md)) |
 | `carla_garage/` | TF++ code with our logging and live-monitor hook (`team_code/sensor_agent.py`) |
 | `scripts/` | Route runners, HPC jobs (`scripts/hpc/run_cl.sh` runs one closed-loop condition), oracle and video tools |
-| `docs/` | Setup guide, research log ([docs/README.md](docs/README.md)), DriveTransformer report, closed-loop outputs and videos ([docs/closed_loop/](docs/closed_loop/)) |
+| `docs/` | Index ([docs/README.md](docs/README.md)), setup guide, research log, DriveTransformer report, closed-loop outputs and videos ([docs/closed_loop/](docs/closed_loop/)) |
 | `notebooks/` | Exploratory TF++ perception, planning and control analysis |
 | `results/` | Run logs and analysis outputs (git-ignored: too large; download from [Google Drive](https://drive.google.com/drive/folders/1wpFGsNN5nvYdgsQoSS7e0hlvUOUxs5YJ?usp=sharing); the files the paper uses are copied to `paper/data/`) |
 
@@ -108,13 +108,9 @@ Compile `paper/` with pdfLaTeX + BibTeX (for example, upload the folder to Overl
 | Table 4: monitor, 3 seeds | `analysis/train_online_monitor.py` | `analysis/data/closed_loop/monitor_offline_report.json` |
 | Fig. 3: feature-group ablation | `src/feature_groups.py` | `paper/data/feature_groups.csv` |
 | Boxes vs no boxes CIs | `src/bootstrap_boxes_seed100.py` | `paper/data/bootstrap_boxes_seed100.csv` |
-| Near-miss analysis | `analysis/near_miss_eval.py` | [docs/README.md](docs/README.md) Finding 7 |
+| Near-miss analysis | `analysis/near_miss_eval.py` | [docs/research_log.md](docs/research_log.md) Finding 7 |
 | Table 5, Fig. 4: closed loop | `src/online_monitor.py`, `analysis/closed_loop_final.py` | `docs/closed_loop/means.csv`, `diffs.csv`, `per_seed_collision.csv` |
 
-## Notes on earlier documents
+## Earlier documents
 
-[docs/README.md](docs/README.md) is the chronological research log, and the slide deck in `docs/` is two weeks older than the paper. Some numbers there come from earlier versions of the analysis. Examples: "64% planning failures" and "98% of struck actors boxed" came from a manual attribution of TF++ collisions, and the 3-seed monitor numbers (19% → 33% → 43%) are the supporting row of the paper's Table 4. Where they differ, **the paper and this README are authoritative**. They use one automatic analysis applied identically to both policies.
-
-## Disclaimer
-
-Academic simulation project. The monitor and intervention are not intended for public roads or production vehicles.
+The research log ([docs/research_log.md](docs/research_log.md)) and the slide deck in `docs/` were written before the final analysis. Some of their numbers differ from the paper, for example the manual TF++ attribution of "64% planning failures". The paper and this README use one automatic analysis, applied identically to both policies.

@@ -1,6 +1,6 @@
 # Closed-loop videos
 
-Each video replays one Bench2Drive route under several conditions, stacked and in sync. Every row is its own closed-loop simulation: the condition really controls the car (except C0), so the rows split apart as soon as one intervenes. All runs use traffic seed 100 and the same monitor, thresholds and speed cap as the Finding 8 evaluation ([../../README.md](../../README.md#finding-8-in-closed-loop-the-monitor-cuts-collisions-by-5-points-and-not-just-by-slowing-down)). The routes were picked because their outcome was the same in all three seeds of the full evaluation, and each rerun shown here repeated it.
+Each video replays one Bench2Drive route under several conditions, stacked and in sync. Every row is its own closed-loop simulation: the condition really controls the car (except C0), so the rows split apart as soon as one intervenes. All runs use traffic seed 100 and the same monitor, thresholds and speed cap as the Finding 8 evaluation ([research log, Finding 8](../../research_log.md#finding-8-in-closed-loop-the-monitor-cuts-collisions-by-5-points-and-not-just-by-slowing-down)). The routes were picked because their outcome was the same in all three seeds of the full evaluation, and each rerun shown here repeated it.
 
 ## How to read a video
 

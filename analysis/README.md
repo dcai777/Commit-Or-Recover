@@ -1,6 +1,6 @@
 # analysis/
 
-Scripts behind Finding 7 (near-misses) in [docs/README.md](../docs/README.md). Data: 220 Bench2Drive routes × traffic seeds 100/200/300, schema-v2 logs in `carla_garage/results/all_boxes_seed{100,200,300}`.
+Scripts behind Finding 7 (near-misses) in [docs/research_log.md](../docs/research_log.md). Data: 220 Bench2Drive routes × traffic seeds 100/200/300, schema-v2 logs in `carla_garage/results/all_boxes_seed{100,200,300}`.
 
 | Step | Script | Output |
 |---|---|---|

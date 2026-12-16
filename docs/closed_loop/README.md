@@ -1,6 +1,6 @@
 # Closed-loop evaluation: final outputs
 
-Summary in [Finding 8 of docs/README.md](../README.md#finding-8-in-closed-loop-the-monitor-cuts-collisions-by-5-points-and-not-just-by-slowing-down); how to reproduce in [analysis/README.md](../../analysis/README.md#closed-loop-evaluation-finding-8).
+Summary in [Finding 8 of the research log](../research_log.md#finding-8-in-closed-loop-the-monitor-cuts-collisions-by-5-points-and-not-just-by-slowing-down); how to reproduce in [analysis/README.md](../../analysis/README.md#closed-loop-evaluation-finding-8).
 
 | File | Content |
 |---|---|
