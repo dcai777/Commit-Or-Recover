@@ -1,0 +1,9 @@
+slice,actor-steps,routes,recall @2 m [95% CI]
+"moving vehicles, < 15 m, occlusion < 0.2",132289,220,"98.8% [98.0, 99.4]"
+"moving vehicles, < 15 m, occlusion >= 0.5",18097,109,"94.7% [89.1, 97.4]"
+"moving vehicles, 25-32 m",181706,220,"84.5% [82.7, 86.1]"
+"moving pedestrians, < 15 m, occlusion < 0.2",2877,20,"38.5% [28.1, 57.7]"
+"moving pedestrians, < 15 m, occlusion >= 0.5",73,9,"69.9% [46.9, 90.5]"
+moving two-wheelers,9180,20,"82.1% [71.2, 90.1]"
+moving emergency vehicles,1278,18,"97.0% [93.9, 98.9]"
+"stationary vehicles, < 15 m, occlusion < 0.2",231844,215,"90.7% [84.8, 97.1]"

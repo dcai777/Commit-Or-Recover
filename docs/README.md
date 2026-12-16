@@ -1,6 +1,6 @@
 # Documentation
 
-Final results are in the [paper](../paper/main.tex) and the [root README](../README.md). This folder holds the setup guide, the reports behind each step and the project's working documents.
+Final results are in the [paper](../paper/Plan_Against_Perception.pdf) and the [root README](../README.md). This folder holds the setup guide, the reports behind each step and the project's working documents.
 
 ## Setup and logging
 

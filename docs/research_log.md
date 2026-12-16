@@ -1,6 +1,6 @@
 # Commit or Recover
 
-> **Note.** This is the chronological research log for TF++. The final, consistent results for both TF++ and DriveTransformer (one seed each, one automatic collision analysis) are in the [paper](../paper/main.tex) and the [root README](../README.md). Where numbers here differ (for example, the manual "64% planning" attribution in Finding 1), the paper is authoritative.
+> **Note.** This is the chronological research log for TF++. The final results for both TF++ and DriveTransformer are in the [paper](../paper/Plan_Against_Perception.pdf) and the [root README](../README.md). Where numbers here differ, the paper is authoritative.
 
 
 **Research question:**

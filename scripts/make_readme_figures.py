@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Vector (PDF) figures for the paper, read directly from the result files in paper/data and docs/closed_loop.
+"""README figures (PNG in docs/figures/), read directly from the result files in paper/data and docs/closed_loop.
 
 Run from the repo root:
-  uv run --no-project --with numpy --with pandas --with matplotlib python paper/make_figures.py
+  uv run --no-project --with numpy --with pandas --with matplotlib python scripts/make_readme_figures.py
 """
 import json
 import os
@@ -15,18 +15,13 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
-OUT = REPO / 'paper' / 'figures'
+OUT = REPO / 'docs' / 'figures'
 OUT.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({'font.family': 'serif', 'font.size': 8, 'axes.spines.top': False, 'axes.spines.right': False,
                      'pdf.fonttype': 42, 'axes.titlesize': 8})
 BLUE, ORANGE, GREY = '#2c6fbb', '#e07b28', '#9a9a9a'
-PREVIEW = os.environ.get('PREVIEW_DIR')  # optional PNG copies (README uses PREVIEW_DIR=paper/figures)
-
-
 def save(fig, name):
-  fig.savefig(OUT / f'{name}.pdf', bbox_inches='tight')
-  if PREVIEW:
-    fig.savefig(Path(PREVIEW) / f'{name}.png', bbox_inches='tight', dpi=200)
+  fig.savefig(OUT / f'{name}.png', bbox_inches='tight', dpi=200)
   plt.close(fig)
 
 # ---------------------------------------------------------------- Fig. 2: collision mechanisms
@@ -112,4 +107,4 @@ for ax, metric, lab in ((axes[0], 'collision', 'Routes with a collision (%)'),
   ax.set_ylabel(lab)
 fig.tight_layout()
 save(fig, 'fig_closed_loop')
-print('wrote', sorted(p.name for p in OUT.glob('*.pdf')))
+print('wrote', sorted(p.name for p in OUT.glob('fig_*.png')))

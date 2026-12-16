@@ -1,0 +1,5 @@
+conflict detected by,flagged >= 1 s before impact,>= 2 s,median first flag (s before impact)
+plan vs actor's REAL future (hindsight),0.41304347826086957,0.21739130434782608,0.5
+plan vs actor at constant velocity (GT position),0.5,0.1956521739130435,0.9750000000000001
+plan vs TF++'s own tracked boxes (what TF++ could know),0.5217391304347826,0.13043478260869565,1.0
+CTRV ego (ignores the plan) vs GT actor,0.21739130434782608,0.06521739130434782,0.55
